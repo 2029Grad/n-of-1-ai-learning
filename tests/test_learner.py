@@ -1,4 +1,3 @@
-
 import numpy as np
 import pytest
 from src.learner import LearnerParams, draw_theta0, simulate_course
