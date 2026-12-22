@@ -17,10 +17,8 @@ class LearnerParams:
         "ai_first": 0.03
     })
 
-
 def draw_theta0(rng):
     return rng.normal(0, 1)
-
 
 def step(theta, protocol, prev_protocol, s, p):
     theta = theta * (1 - p.forget)
@@ -28,7 +26,6 @@ def step(theta, protocol, prev_protocol, s, p):
     theta += p.effect[protocol]
     theta += p.carry * p.effect[prev_protocol]
     return theta
-
 
 def simulate_course(schedule, p, theta0):
     history = [theta0]
