@@ -2,6 +2,13 @@ import numpy as np
 from math import exp
 from dataclasses import dataclass, field
 
+"""
+Calibration:
+With g0=0.10, lambda=0.05, and forgetting=0.05,
+24 sessions of none produce approximately 0.749 logits
+of total learning. This falls within the target range
+of 0.5-1.0 logits, so g0 remains 0.10.
+"""
 
 @dataclass
 class LearnerParams:
@@ -42,6 +49,11 @@ def simulate_course(schedule, p, theta0):
         prev_protocol = protocol
     return np.array(history)
 
+def block_gains(theta_traj, block_len):
+    return [
+        theta_traj[(j + 1) * block_len] - theta_traj[j * block_len]
+        for j in range((len(theta_traj) - 1) // block_len)
+    ]
 
 if __name__ == "__main__":
     p = LearnerParams()
