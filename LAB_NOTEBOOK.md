@@ -135,3 +135,15 @@ The graphs show simulated power at n=30 was [your number from the printout] (ana
 - `results/sim_lam.png`: Compares lambda values of 0, 0.05, and 0.15 over 24 all-none sessions. Higher lambda values cause baseline learning to flatten sooner.
 - `results/sim_carry.png`: Compares carryover values of 0, 0.3, and 0.6 across alternating four-session attempt-first and none blocks. Higher carryover increases gains during none sessions immediately following attempt-first blocks.
 **Interpretation:** The simulator now calculates both full learning trajectories and true block-level gains. These plots are sanity checks of the model's mechanics, not empirical evidence about real learners.
+
+# Entry 12: December 23, 2026
+
+**Goal:** Build the analysis layer for comparing estimated learning gains across experimental blocks.
+**Methods:** Added three analysis methods in `src/analyze.py`. The naive test compares average gains in A-majority blocks against B-majority blocks. The OLS model estimates the per-session effect of protocol A while controlling for time. The Bayesian model uses the same design matrix with a Normal prior on the coefficients.
+**Validation:** Tested all three methods on 500 simulated datasets with 12 blocks of 3 sessions. The planted protocol effect was 0.10 per A session, with Gaussian noise (SD 0.30). The mean estimated effects were:
+- Naive: 0.09971347827672605
+- OLS: 0.09964287576964498
+- Bayesian: 0.09854128055135906
+**Interpretation:** [Briefly describe whether the three methods recovered the planted effect.]
+**Limitations:** This test uses artificial data with a known treatment effect. It checks whether the methods recover a planted effect; it does not establish that any method has a well-calibrated false-positive rate.
+**Next:** Run the null simulations and check whether the analysis methods produce appropriate false-positive rates.
