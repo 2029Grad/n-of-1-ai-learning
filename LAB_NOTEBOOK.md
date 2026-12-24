@@ -147,3 +147,20 @@ The graphs show simulated power at n=30 was [your number from the printout] (ana
 **Interpretation:** [Briefly describe whether the three methods recovered the planted effect.]
 **Limitations:** This test uses artificial data with a known treatment effect. It checks whether the methods recover a planted effect; it does not establish that any method has a well-calibrated false-positive rate.
 **Next:** Run the null simulations and check whether the analysis methods produce appropriate false-positive rates.
+
+# Entry 13: December 24, 2026
+
+**Goal:** Test whether the experimental schedules and analysis methods produce false positives when the true treatment effect is zero, then check whether OLS can recover a known effect.
+**Setup:** 1,000 simulated learners per schedule, 12 blocks of 3 sessions, 20 adaptive retest items, delta = 0, lambda = 0.05, and seed 2026. Tested blocked, randomized-block, and interleaved schedules. Used the naive test for blocked and randomized blocks, and trend OLS for all three schedules. A false-positive rate of 3.5%-6.5% is considered approximately calibrated; above 6.5% is too high, and below 3.5% is potentially conservative.
+**Null-test results:** The false-positive rates were:
+
+|      Schedule     | Naive | Trend OLS |
+|-------------------|-------|-----------|
+|      Blocked      |  0.1% |    0.5%   |
+| Randomized blocks |  9.0% |    8.4%   |
+|    Interleaved    |  N/A  |    5.0%   |
+
+**Interpretation:** Blocked schedules were highly conservative, with both methods producing false-positive rates below 3.5%. Randomized blocks produced too many false positives with both methods, even after controlling for a linear time trend. Interleaved with trend OLS was approximately calibrated at 5.0%. This was unexpected because randomizing block order did not prevent elevated false positives. It suggests that schedule choice and analysis method interact, and that controlling for a linear time trend does not necessarily eliminate bias from the learner's natural improvement curve.
+**Recovery check:** Tested randomized blocks with a planted effect of 0.10 per A session across 1,000 learners using trend OLS. The mean estimated effect was 0.1073, with 1,000/1,000 valid estimates. Relative error was 7.3%, calculated as |0.1073 - 0.10| / 0.10. This passes my 15% acceptance threshold, so I did not need to test a weaker adaptive-retest prior (prior_sd = 3).
+**Limitations:** These results come from one random seed and one simulated learner model, so they may not generalize to other learning patterns. The learner's natural improvement is nonlinear, while trend OLS only controls for a linear time trend. The null-test valid-fit counts should also be reported alongside the false-positive rates. A single simulation is not enough to establish that one schedule is consistently better than another.
+**Next:** Repeat the null test across multiple independent seeds to determine whether the elevated false-positive rate for randomized blocks is consistent. Investigate why blocked schedules are conservative while randomized blocks produce too many false positives. Compare both false-positive rates and effect recovery before choosing a design.
