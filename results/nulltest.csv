@@ -1,0 +1,4 @@
+schedule,naive_false_positive_rate,naive_valid,trend_ols_false_positive_rate,trend_ols_valid
+blocked,0.001,1000,0.005,1000
+randomized_blocks,0.09,1000,0.084,1000
+interleaved,,0,0.05,1000
