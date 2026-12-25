@@ -55,7 +55,7 @@ def trend_ols(d_hat, nA, j):
     return float(beta[2]), float(se), float(p_value)
 
 
-def bayes(d_hat, nA, j, tau=0.5):
+def bayes(d_hat, nA, j, tau=0.25):
     if tau <= 0:
         raise ValueError("tau must be positive.")
     y, X = _design_matrix(d_hat, nA, j)

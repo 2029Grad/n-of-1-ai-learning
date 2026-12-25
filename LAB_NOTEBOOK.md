@@ -164,3 +164,30 @@ The graphs show simulated power at n=30 was [your number from the printout] (ana
 **Recovery check:** Tested randomized blocks with a planted effect of 0.10 per A session across 1,000 learners using trend OLS. The mean estimated effect was 0.1073, with 1,000/1,000 valid estimates. Relative error was 7.3%, calculated as |0.1073 - 0.10| / 0.10. This passes my 15% acceptance threshold, so I did not need to test a weaker adaptive-retest prior (prior_sd = 3).
 **Limitations:** These results come from one random seed and one simulated learner model, so they may not generalize to other learning patterns. The learner's natural improvement is nonlinear, while trend OLS only controls for a linear time trend. The null-test valid-fit counts should also be reported alongside the false-positive rates. A single simulation is not enough to establish that one schedule is consistently better than another.
 **Next:** Repeat the null test across multiple independent seeds to determine whether the elevated false-positive rate for randomized blocks is consistent. Investigate why blocked schedules are conservative while randomized blocks produce too many false positives. Compare both false-positive rates and effect recovery before choosing a design.
+
+# Entry 14: December 24, 2026 (Part 2)
+
+**Goal:** Test whether the Bayesian analysis method produces reliable probability estimates, since its posterior probability will eventually power the ballot output.
+**Setup:** 1,000 simulated learners for coverage and 1,000 for probability calibration. Used randomized blocks, 12 blocks of 3 sessions, 20 adaptive retest items, and seed 2026. Tested tau values of 0.25, 0.5, and 1.0.
+**Coverage:** With a true treatment effect of 0.10, calculated the 95% credible interval for each learner using the posterior mean +/- 1.96 times the posterior standard deviation. The target coverage was 90%-98%.
+
+|  Tau | Coverage | Valid |
+|------|----------|-------|
+| 0.25 |   91.5%  |  1000 |
+| 0.50 |   88.8%  |  1000 |
+| 1.00 |   87.4%  |  1000 |
+
+Tau = 0.25 was the only value within the acceptable range, so I selected it as the new default.
+
+**Probability calibration:** Simulated 1,000 learners with true effects randomly selected with equal probability from 0, 0.05, 0.10, and 0.20. Grouped posterior probabilities into four bins and compared the average predicted probability with the actual percentage of positive treatment effects.
+
+|  Tau | Probability bin | Count | Mean predicted | Observed positive |
+|------|-----------------|-------|----------------|-------------------|
+| 0.25 |      0-0.5      |  215  |      29.3%     |       53.0%       |
+| 0.25 |     0.5-0.8     |  277  |      67.4%     |       73.6%       |
+| 0.25 |     0.8-0.95    |  239  |      88.4%     |       81.6%       |
+| 0.25 |    0.95-1.0     |  269  |      98.5%     |       91.4%       |
+
+**Interpretation:** Tau = 0.25 produced the best coverage at 91.5%, meeting my acceptance threshold. However, the probability calibration results showed substantial differences between predicted probabilities and observed positive-effect rates. For example, the lowest probability bin predicted a 29.3% chance of a positive effect, while 53.0% of the actual effects were positive. The highest bin predicted 98.5%, while only 91.4% were positive. Therefore, passing the coverage test does not establish that the posterior probabilities are reliable.
+**Limitations:** The true effects were only selected from nonnegative values (0, 0.05, 0.10, and 0.20). This makes it difficult to test whether the model can reliably distinguish positive effects from negative ones. The experiment also uses one random seed and one simulated learner model.
+**Next:** Keep tau = 0.25 as the default and run another probability-calibration experiment with negative, zero, and positive treatment effects. Determine whether the Bayesian method can reliably distinguish beneficial treatments from harmful ones before using its probability output in the ballot.
