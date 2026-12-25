@@ -1,0 +1,18 @@
+SWEEP 1: MINIMUM DETECTABLE EFFECT AT 80% POWER
+Seed: 2026
+Re-test problems per checkpoint: 20
+Block length: 3
+Mode: adaptive
+
+blocked, 4 blocks: MDE80 = above 1.00
+blocked, 6 blocks: MDE80 = above 1.00
+blocked, 8 blocks: MDE80 = above 1.00
+blocked, 12 blocks: MDE80 = above 1.00
+randomized_blocks, 4 blocks: MDE80 = above 1.00
+randomized_blocks, 6 blocks: MDE80 = above 1.00
+randomized_blocks, 8 blocks: MDE80 = above 1.00
+randomized_blocks, 12 blocks: MDE80 = above 1.00
+interleaved, 4 blocks: MDE80 = above 1.00
+interleaved, 6 blocks: MDE80 = above 1.00
+interleaved, 8 blocks: MDE80 = above 1.00
+interleaved, 12 blocks: MDE80 = above 1.00
