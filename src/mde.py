@@ -135,9 +135,9 @@ def interpolate_mde(points):
             return f"{estimate:.3f}"
     return None
 
-def calculate_all_mdes(rows, block_counts):
+def calculate_all_mdes(rows, block_counts, schedules=SCHEDULES):
     results = {}
-    for schedule in SCHEDULES:
+    for schedule in schedules:
         for n_blocks in block_counts:
             points = [
                 (row["delta"], row["power"])
@@ -148,8 +148,8 @@ def calculate_all_mdes(rows, block_counts):
             results[(schedule, n_blocks)] = interpolate_mde(points)
     return results
 
-def save_mde_report(rows, block_counts):
-    mdes = calculate_all_mdes(rows, block_counts)
+def save_mde_report(rows, block_counts, schedules=SCHEDULES):
+    mdes = calculate_all_mdes(rows, block_counts, schedules)
     lines = [
         "SWEEP 1: MINIMUM DETECTABLE EFFECT AT 80% POWER",
         f"Seed: {SEED}",
@@ -158,7 +158,7 @@ def save_mde_report(rows, block_counts):
         f"Mode: {MODE}",
         "",
     ]
-    for schedule in SCHEDULES:
+    for schedule in schedules:
         for n_blocks in block_counts:
             key = (schedule, n_blocks)
             estimate = mdes[key]
@@ -172,7 +172,7 @@ def save_mde_report(rows, block_counts):
     print("\n" + report)
     print(f"\nMDE report saved to: {MDE_PATH}")
 
-def make_plot(rows, block_counts):
+def make_plot(rows, block_counts, schedules=SCHEDULES):
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(
         2,
@@ -183,7 +183,7 @@ def make_plot(rows, block_counts):
     )
     axes = axes.flatten()
     for ax, n_blocks in zip(axes, block_counts):
-        for schedule in SCHEDULES:
+        for schedule in schedules:
             points = sorted(
                 [
                     (row["delta"], row["power"])
@@ -236,7 +236,32 @@ def main():
         action="store_true",
         help="Use 6 and 12 blocks and four initial delta values.",
     )
+    parser.add_argument(
+        "--forget",
+        type=float,
+        default=0.05,
+        help="Learner forgetting rate.",
+    )
+    parser.add_argument(
+        "--carry",
+        type=float,
+        default=0.3,
+        help="Learner carryover coefficient.",
+    )
+    parser.add_argument(
+        "--lam",
+        type=float,
+        default=0.05,
+        help="Learning-curve decay rate.",
+    )
+    parser.add_argument(
+        "--schedule",
+        choices=SCHEDULES,
+        default=None,
+        help="Run only one schedule; default is all schedules.",
+    )
     args = parser.parse_args()
+    active_schedules = ([args.schedule] if args.schedule else SCHEDULES)
     if args.sims <= 0:
         parser.error("--sims must be positive.")
     if args.reduced_grid:
@@ -246,16 +271,18 @@ def main():
         block_counts = FULL_BLOCK_COUNTS
         deltas = FULL_DELTAS
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    params = learner.LearnerParams(lam=0.05)
-    rows = []
-    initial_cells = (
-        len(SCHEDULES) * len(block_counts) * len(deltas)
+    params = learner.LearnerParams(
+        forget=args.forget,
+        carry=args.carry,
+        lam=args.lam,
     )
+    rows = []
+    initial_cells = (len(active_schedules) * len(block_counts) * len(deltas))
     total_initial_sims = initial_cells * args.sims
     print("SWEEP 1")
     print(f"Seed: {SEED}")
     print(f"Simulations per cell: {args.sims}")
-    print(f"Schedules: {SCHEDULES}")
+    print(f"Schedules: {active_schedules}")
     print(f"Block counts: {block_counts}")
     print(f"Initial deltas: {deltas}")
     print(f"Initial grid cells: {initial_cells}")
@@ -264,7 +291,7 @@ def main():
     start_time = time.perf_counter()
     completed = 0
     # Stage 1: requested initial grid.
-    for schedule in SCHEDULES:
+    for schedule in active_schedules:
         for n_blocks in block_counts:
             for delta in deltas:
                 cell_start = time.perf_counter()
@@ -318,7 +345,7 @@ def main():
             )
     # Stage 2: extend only schedule/block-count combinations that have not reached 80% power at their largest initial delta.
     needs_extension = []
-    for schedule in SCHEDULES:
+    for schedule in active_schedules:
         for n_blocks in block_counts:
             points = [
                 (row["delta"], row["power"])
@@ -356,8 +383,8 @@ def main():
                 save_csv(rows)
     # Final outputs.
     save_csv(rows)
-    make_plot(rows, block_counts)
-    save_mde_report(rows, block_counts)
+    make_plot(rows, block_counts, active_schedules)
+    save_mde_report(rows, block_counts, active_schedules)
     total_elapsed = time.perf_counter() - start_time
     print("\nSWEEP COMPLETE")
     print(f"CSV: {CSV_PATH}")
