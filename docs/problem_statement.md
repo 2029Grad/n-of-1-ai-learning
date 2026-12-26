@@ -1,35 +1,41 @@
-Problem Statement
+# Problem Statement
 
-1. Question:
+## 1. Research Question
 
-For one learner, does AI assistance build durable problem-solving skill, does the usage protocol (attempt-first-then-AI, AI-first, no AI) change the answer, and how few problems and days are enough to detect an effect?
+For one learner, how many problems and days does it take to detect whether an AI-assisted study protocol changes durable skill, when learning cannot be undone?
 
-2. Why it matters / what's known:
+## 2. Why It Matters / What's Known
 
-Studies of AI and learning are group-level: they report an average over many students and cannot say what AI does for one person. Their results also diverge by design and usage pattern, which averages cannot separate. Testing yourself looks like the obvious alternative, but the naive design is statistically starved. With a binary solve/fail outcome, detecting a 10-point gain (50% to 60%) at 80% power needs n = (1.96 + 0.84)^2 x (0.25 + 0.24) / 0.10^2, about 385 problems per arm. At 30 per arm, the standard error is about 0.128, z is about 0.78, and power is about 12%.
+Much of the research on AI-assisted learning measures effects across groups of students. These studies estimate average effects, but cannot necessarily determine how AI affects one particular learner. Results can also vary with study design and patterns of AI use, making individual-level measurement important.
 
-N-of-1 and replicated-crossover methods can estimate individual effects, but as far as I have found they have been used in clinical and psychological settings and not aimed at AI-assisted learning. The gap exists for a solvable reason: individual-level evidence is missing because naive designs need too many problems. The fix is measurement efficiency, which is a math and CS problem. (Verify these claims against the literature before presenting them anywhere.)
+A simple self-testing design illustrates the measurement challenge. Under a two-independent-proportions approximation, detecting a 10-percentage-point gain from 50% to 60%, with 80% power and a 5% significance level, requires approximately 385 problems per arm. With only 30 problems per arm, the approximate power is much lower. These calculations illustrate why detecting relatively small individual-level effects can require substantial testing.
 
-3. Hypothesis:
+N-of-1 and replicated-crossover methods provide ways to estimate effects within individuals. However, my literature search suggests that these approaches have not been extensively applied to AI-assisted learning while accounting for persistent learning. Traditional crossover designs often rely on washout periods, but learned knowledge cannot simply be removed between conditions.
 
-Adaptive retests calibrated to problem difficulty with item response theory reduce the number of problems per arm needed to detect a 10-point retest gain, compared with the binary-outcome design. I have not verified this, and the first simulation is the test of it. My prior on the protocols, to be edited by me: attempt-first retains more skill on unaided retests than AI-first.
+This creates a measurement and experimental-design challenge: how can an individual learning experiment distinguish protocol effects from ongoing skill growth, forgetting, and carryover without requiring an impractical number of problems?
 
-4. What would surprise me:
+## 3. Hypothesis
 
-Adaptive IRT retests do not reduce the required number of problems by a meaningful factor. That would mean the central idea fails.
-The required number depends mostly on the assumed forgetting and carryover, so the simulation cannot support a design recommendation without real data.
-A rising skill trend over time swamps the protocol effect even with randomization, which would mean the design needs a different control for time.
+Adaptive retesting using Item Response Theory (IRT) may improve measurement efficiency compared with fixed binary-outcome testing. I will investigate whether this improvement translates into fewer problems and days needed to detect a treatment effect under equivalent experimental conditions.
 
-Definitions:
+My initial expectation is that attempt-first studying retains more skill on unaided retests than AI-first studying. This is a hypothesis to test, not an established result.
 
-Durable skill: solve rate on an unaided retest of isomorphic variants about a week after practice.
+## 4. What Would Surprise Me?
 
-Isomorphic variant: a problem with the same structure and difficulty but different surface details and numbers.
+- Adaptive IRT retests do not reduce the required number of problems by a meaningful factor. This would challenge the central premise of the project.
+- The required sample size depends primarily on assumed forgetting and carryover. This would mean that simulation results alone cannot support a reliable experimental-design recommendation.
+- A rising skill trend over time overwhelms the protocol effect even with randomization. This would suggest that the experimental design needs a better way to account for time.
 
-Difficulty calibration: a rating for each problem, such as a contest difficulty rating or an IRT difficulty estimate.
+## 5. Definitions
 
-Simulated learner parameters: skill growth rate, forgetting rate, per-protocol effect, and per-protocol carryover.
+**Durable skill:** Solve rate on an unaided retest of isomorphic variants approximately one week after practice.
 
-Power target: 80% power at 5% significance for a 10-point gain, compared across the binary and adaptive designs.
+**Isomorphic variant:** A problem with the same underlying structure and similar difficulty but different surface details and numbers.
 
-Own data: collected only after school IRB sign-off. The simulation and engine need no app
+**Difficulty calibration:** A measure of problem difficulty, such as a contest difficulty rating or an IRT difficulty estimate.
+
+**Simulated learner parameters:** Skill growth rate, forgetting rate, per-protocol effect, and per-protocol carryover.
+
+**Power target:** 80% power at a 5% significance level for detecting a 10-percentage-point gain, comparing binary and adaptive measurement designs.
+
+**Own data:** Any data collected from human participants will only be collected after the appropriate school research approval. The simulation and measurement engine can be developed without collecting human-subject data.
