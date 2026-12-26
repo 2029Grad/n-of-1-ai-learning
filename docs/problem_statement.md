@@ -2,7 +2,7 @@ Problem Statement
 
 1. Question:
 
-For one learner, does AI assistance build durable problem-solving skill, does the usage protocol (attempt-first-then-AI, AI-first, no AI) change the answer, and how few problems and days are enough to detect an effect?
+For one learner, how many problems and days does it take to detect whether an AI-assisted study protocol changes durable skill, when learning cannot be undone?
 
 2. Why it matters / what's known:
 
