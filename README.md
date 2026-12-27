@@ -93,7 +93,57 @@ requirement for a single-learner experiment.
 
 ## Reproducing the Project
 
-Install dependencies:
+Run all commands from the repository root.
+
+### Install dependencies
 
 ```powershell
 py -m pip install -r requirements.txt
+```
+
+### Run the simulator
+
+```powershell
+py src/simulate.py
+```
+
+### Reproduce the information calculation
+
+```powershell
+py src/info_bound.py
+```
+
+### Run the null calibration
+
+```powershell
+py src/nulltest.py
+```
+
+This runs 1,000 simulated learners per schedule and may take several minutes.
+
+### Generate simulator plots
+
+```powershell
+py src/plot_lam.py
+py src/plot_carry.py
+```
+
+### Run the tests
+
+```powershell
+py -m pytest
+```
+
+Run this command from the repository root.
+
+### Power analysis
+
+The power sweeps are implemented in `src/mde.py` and `src/mde_sweep2.py`. Their results are not currently considered validated because measurement-ceiling and false-positive calibration issues remain unresolved. Do not interpret their current outputs as reliable power or minimum-detectable-effect findings.
+
+## Related Project
+
+See [CUSP](https://github.com/2029Grad/cusp), a separate adaptive practice-tracking project.
+
+## License
+
+No license has been added. All rights remain with the copyright holder. Public visibility does not grant permission to reuse the code.
