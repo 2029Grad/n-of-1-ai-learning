@@ -114,7 +114,7 @@ The goal was to test whether an adaptive retest estimates skill more accurately 
 
 The goal was to turn the power and comparison results into two plots and a short results summary in the README.
 Made `results/power_vs_n.png` (power vs problems per arm for true solve rates 0.50 vs 0.60, analytic curve plus 5,000-trial Monte Carlo points) and `results/error_vs_retest_length.png` (mean absolute error in skill estimate vs retest length, fixed vs adaptive).
-The graphs show simulated power at n=30 was [your number from the printout] (analytic 0.12) and about [your number] at n=385 (analytic 0.80). The adaptive retest had lower error than the fixed retest at every length (5, 10, 20, 40), by about 6 to 12%.
+The graphs show simulated power at n=30 was 11.7% (analytic 0.12) and about 80.4% at n=385 (analytic 0.80). The adaptive retest had lower error than the fixed retest at every length (5, 10, 20, 40), by about 6 to 12%.
 **Limitations:** The error plot shows means only, with no confidence intervals. It assumes the Rasch model is true and difficulties are known exactly.
 **Next:** Sensitivity analysis over forgetting, carryover, and effect size.
 

@@ -1,105 +1,99 @@
-# N-of-1 AI Learning: Adaptive Experimentation for One Learner
+# N-of-1 AI Learning: Adaptive Measurement for One Learner
 
-A simulation study of how a single learner can find out whether AI helps them learn, using as few practice problems as possible.
+A simulation research project investigating how to measure whether AI-assisted
+studying changes one learner's durable skill, and how many problems and
+sessions are needed to detect that change.
 
-> **Status: simulation phase.** No human data has been collected. Everything below comes from simulated learners. Any data from my own competition-math practice would come only after the required approval.
+> **Status: simulation and validation phase.** No human data has been
+> collected. Any personal pilot will begin only after the required school
+> research approval.
 
-# Research question
+## Research Question
 
-For one learner, does AI assistance build durable problem-solving skill, does the way the AI is used (attempt first, AI first, or no AI) change the result, and how few problems are enough to know?
+For one learner, how many problems and days does it take to detect whether an
+AI-assisted study protocol changes durable skill, when learning cannot be
+undone?
 
-Standard experiments need many participants. A single learner has only their own limited practice time, so the question is whether smarter measurement can replace sheer volume. The idea tested here is **adaptive, difficulty-calibrated retests**: each retest problem is chosen to be near the learner's current skill, which should make every problem more informative.
+Traditional studies often estimate average effects across groups. This
+project focuses on the measurement problem for one learner. Learning persists
+between sessions, so switching study methods does not erase what was learned
+under the previous method.
 
-# What is built so far
+## What Is Built
 
-1. **Simulated learner** (`src/simulate.py`): latent skill that grows with practice, forgets over time, and responds to each AI-usage protocol with carryover.
-2. **Power analysis** of the naive two-arm design.
-3. **Skill estimator** (`src/estimate.py`): a Rasch model fit by maximum likelihood on a grid, with an optional weak prior.
-4. **Adaptive retest rule** (`src/adaptive.py`): give the unused problem whose difficulty is closest to the current skill estimate.
-5. **Comparison** (`src/compare.py`): adaptive vs fixed-difficulty retests at several lengths.
-6. **Plots** (`src/plots.py`) and **sanity checks** (`src/sanity.py`).
+1. **Single-learner simulator** (`src/learner.py`): models baseline learning,
+   forgetting, protocol effects, and carryover from previous sessions.
+2. **Experimental schedules** (`src/schedules.py`): generates blocked,
+   randomized-block, and interleaved protocol schedules.
+3. **Experiment engine** (`src/experiment.py`): simulates a learner's
+   trajectory and measures skill at retest checkpoints.
+4. **Skill estimation and adaptive retesting** (`src/estimate.py`,
+   `src/adaptive.py`): estimates ability using a Rasch model and selects
+   questions based on the current estimate.
+5. **Analysis methods** (`src/analyze.py`): implements naive comparisons,
+   trend-adjusted OLS, and Bayesian estimation.
+6. **Null calibration** (`src/nulltest.py`): checks whether analysis methods
+   produce false positives when the true treatment effect is zero.
+7. **Power sweeps** (`src/mde.py`, `src/mde_sweep2.py`): evaluates detection
+   rates across schedules, effect sizes, and learner settings.
+8. **Measurement-ceiling diagnosis** (`src/diagnose.py`): investigates why
+   large simulated effects were being underestimated.
+9. **Information bound** (`src/info_bound.py`): calculates the theoretical
+   information available from the specified distribution of item difficulties.
+10. **Simulator plots** (`src/plot_lam.py`, `src/plot_carry.py`): visualize
+    the effects of learning-curve decay and protocol carryover.
 
-# Results
+## Findings So Far
 
-![Power vs problems per arm](results/power_vs_n.png)
+### Adaptive measurement information
 
-![Estimation error vs retest length](results/error_vs_retest_length.png)
+The information calculation gives an average item information of
+approximately 0.1815, compared with the Rasch maximum of 0.25. Under the
+specified assumptions, this corresponds to a maximum estimation-error
+reduction of approximately 14.8%, or approximately 27.4% fewer problems for
+equivalent measurement precision.
 
-I built a simulated learner (skill that grows with practice, forgets, and responds to different AI-usage protocols with carryover), a Rasch skill estimator, and an adaptive retest that picks each problem closest to the current skill estimate. In the naive two-arm design, detecting a true solve-rate difference of 0.50 vs 0.60 needs about 385 problems per arm for 80% power, and with 30 problems per arm power is only about 12%. When estimating a learner's skill from a retest, the adaptive design had lower mean error than a fixed-difficulty design at every length I tested (5, 10, 20, and 40 problems), by about 6 to 12%. These results assume the Rasch model is true and every problem's difficulty is known exactly, so real data will be noisier. Next, I will test how sensitive these results are to forgetting, carryover, and effect size, then work out how many problems each design needs for 80% power.
+This is a theoretical benchmark, not an observed improvement in real learners.
 
-Mean absolute error in the skill estimate (lower is better), 2,000 simulated learners per row:
+### Measurement ceiling
 
-| Retest length | Fixed | Adaptive | Adaptive's improvement |
-|---------------|-------|----------|------------------------|
-|       5       | 0.631 |   0.591  |           6%           |
-|       10      | 0.503 |   0.460  |           9%           |
-|       20      | 0.397 |   0.354  |           11%          |
-|       40      | 0.289 |   0.255  |           12%          |
+A diagnostic identified a measurement-ceiling artifact. At large treatment
+effects, simulated learners can exceed the difficulty range of the item bank
+and the estimator's bounded ability range. The measured treatment effect is
+then underestimated. This issue is being fixed before the power analysis is
+repeated.
 
-# Methods
+### False-positive calibration
 
-**Skill model.** The probability that a learner with skill θ solves a problem of difficulty b is
+The initial null test used 1,000 simulated learners per schedule, 12 blocks,
+3 sessions per block, and 20 adaptive retest items.
 
-`P(solve) = 1 / (1 + exp(-(θ - b)))`
+| Schedule | Naive analysis | Trend OLS |
+|---|---:|---:|
+| Blocked | 0.1% | 0.5% |
+| Randomized blocks | 9.0% | 8.4% |
+| Interleaved | Not evaluated | 5.0% |
 
-**Estimator.** For a set of right and wrong answers, θ is the value on a grid from -4 to 4 (step 0.02) that makes the answers most likely. Both retest designs add a weak Normal(0, 1.5²) prior, because with pure maximum likelihood a single right or wrong answer sends the estimate to the edge of the grid, and the adaptive rule would then chase a bad estimate.
+The randomized-block false-positive rates are too high for the intended
+5% significance level. The interleaved naive block comparison was not
+evaluated as a valid method. These results mean that the analysis still needs
+calibration.
 
-**Retest designs.** Fixed: problem difficulties are drawn at random from the pool. Adaptive: after each answer, re-estimate θ and give the unused problem whose difficulty is closest to it. Both use the same estimator, so the comparison is fair.
+**No current power or minimum-detectable-effect result should be treated as
+reliable until the measurement ceiling and false-positive problems are fixed.**
 
-**Comparison setup.** A pool of 200 problems with difficulties from N(0, 1), learners with true skill from N(0, 1), the same learner tested under both designs, retest lengths of 5, 10, 20, and 40, 2,000 simulated learners per length, seed 2026. The metric is the mean absolute difference between estimated and true skill.
+## Simple Baseline
 
-**Power analysis.** Two arms with true solve rates 0.50 and 0.60, binary outcomes, two-sided two-proportion z-test at the 5% level. The analytic result is n per arm = (1.96 + 0.84)² × (0.25 + 0.24) / 0.10², about 385. Monte Carlo agrees: 5,000 trials per point.
+Under a simplified two-independent-proportions approximation, detecting a
+solve-rate change from 50% to 60% with 80% power and a 5% significance level
+requires approximately 385 independent problems per arm.
 
-# Reproduce it
+This is a baseline under simplifying assumptions, not a universal
+requirement for a single-learner experiment.
 
-```
-pip install numpy scipy matplotlib
-cd src
-python estimate.py        # estimator demo
-python adaptive.py        # adaptive vs random, quick check
-python sanity.py          # sanity checks (all should pass)
-python compare.py 2000    # writes results/comparison.csv
-python plots.py           # writes the two plots in results/
-```
+## Reproducing the Project
 
-# Repository layout
+Install dependencies:
 
-|             Path            |                               Purpose                               |
-|-----------------------------|---------------------------------------------------------------------|
-|      `src/simulate.py`      | Simulated learner (growth, forgetting, protocol effects, carryover) |
-|      `src/estimate.py`      |                        Rasch skill estimator                        |
-|      `src/adaptive.py`      |                   Adaptive and fixed retest rules                   |
-|       `src/sanity.py`       |          Sanity checks for the estimator and adaptive rule          |
-|       `src/compare.py`      |                    Adaptive vs fixed comparison                     |
-|        `src/plots.py`       |                Power curve and error-vs-length plots                |
-|          `results/`         |                       Output tables and plots                       |
-| `docs/problem_statement.md` |                        Full problem statement                       |
-|      `LAB_NOTEBOOK.md`      |           Dated notebook of what I did and what I learned           |
-
-# Limitations
-
-- Everything here is simulation. The conclusions hold only as far as the simulated learner resembles a real one.
-- The estimator assumes the Rasch model is true and that each problem's difficulty is known exactly. Real difficulties must be estimated.
-- The results use one set of simulator settings. The sensitivity analysis is meant to show how much they depend on those settings.
-- The error plot shows means only, with no confidence intervals yet.
-
-# Roadmap
-
-- [x] Simulated learner
-- [x] Reproduce the naive-design power result (about 385 per arm)
-- [x] Rasch estimator
-- [x] Adaptive retest rule
-- [x] Adaptive vs fixed comparison
-- [x] Power and error plots
-- [ ] Sensitivity analysis: forgetting rate, carryover fraction, and protocol effect size
-- [ ] Problems per arm needed for 80% power under the full simulator, for both designs
-- [ ] Confidence intervals on the comparison
-- [ ] Pilot on my own competition-math practice, after approval
-
-# Companion tool
-
-A browser tool that uses the same estimator to give AMC/AIME students a skill estimate and a next-problem suggestion: [amc-adaptive](https://github.com/2029Grad/amc-adaptive).
-
-# Author
-
-Pratham Prasanna, Bellarmine College Prep.
+```powershell
+py -m pip install -r requirements.txt

@@ -1,6 +1,6 @@
 # Can One Student Measure Whether AI Helps Them Learn?
 
-### 1. The Questions
+### 1. The Question
 
 Can one student figure out whether studying with AI helps them remember and use what they learned, and how many problems does it take to find out?
 
@@ -10,19 +10,21 @@ Most studies compare results across many students. That tells us what happens on
 
 ### 3. The Problem
 
-A simple test comparing two study methods can require about 385 problems in each group to reliably detect a 10-percentage-point improvement under basic assumptions. With only 30 problems per group, a real improvement that size would usually go unnoticed. There's another problem: learning doesn't reset between study sessions. Some skill can fade over time, but some of what you learned stays with you. If you switch from studying with AI to studying without it, the effects of the earlier sessions can carry over. This makes it difficult to tell which study method caused an improvement.
+A simple test comparing two study methods can require about 385 problems in each group to reliably detect a 10-percentage-point improvement under basic assumptions. With only 30 problems per group, a real improvement that size would usually go unnoticed.
+
+There's another problem: learning doesn't reset between study sessions. Some skill can fade over time, but some of what you learned stays with you. If you switch between study methods, the effects of earlier sessions can carry over. This makes it difficult to tell which method caused an improvement.
 
 ### 4. What I Built
 
-I built a computer model of one student. It simulates how the student's skill changes across study sessions using different study methods. I also built a system that estimates the student's skill and an adaptive test that chooses questions based on what the system still needs to measure. This lets me compare ordinary testing with adaptive testing without needing to begin with a human experiment.
+I built a computer model of one student. It simulates how the student's skill changes across study sessions, including learning, forgetting, and carryover from previous study methods. I also built a skill estimator and an adaptive test that chooses questions based on what the system still needs to measure.
 
-### 5. Finding 1
+### 5. Finding 1: The Information Limit
 
-Each question can only tell us so much about a student's skill. Choosing questions more carefully helps, but under my current model, it can reduce measurement error by only about 13%. That puts a limit on how much smarter question selection alone can help.
+Each question can only tell us so much about a student's skill. My information calculation estimates that, under the current assumptions, ideal adaptive question selection could reduce estimation error by at most **14.8%**. That is equivalent to using about **27.4% fewer questions** for the same measurement precision. This is a theoretical limit under the model, not a result from real students.
 
-### 6. Finding 1
+### 6. Finding 2: What Still Needs Fixing
 
-In my latest simulations, only 1 of 27 tested settings reached 80% power. That setting needed an effect of about 0.90 on the model's effect scale, 8 study blocks of 3 days each, and 20 retest questions at 9 checkpoints: 180 retest questions over 24 days. This is a preliminary result from one particular simulated learner setting, not a general answer for real students. It shows how difficult the measurement problem may be.
+My power analysis is not ready to produce a trustworthy answer about how many problems are enough. I diagnosed a measurement ceiling: simulated learners can become more skilled than the available questions and the estimator can represent, making large effects appear smaller than they really are. I also found that randomized-block analyses reject too many null simulations. I am fixing the measurement and statistical problems before rerunning the power analysis.
 
 ### 7. What I Need
 
