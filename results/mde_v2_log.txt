@@ -1,0 +1,16 @@
+MDE V2 SWEEP
+Grid cells: 144
+Simulations per cell: 300
+Total attempted simulations: 43200
+Item pool: N(0, 2.0)
+Output: C:\Users\Pratham.Prasanna29\Research\n-of-1-ai-learning\results\mde_v2.csv
+
+[1/144] randomized_blocks, levels_ols, blocks=8, retest=20, delta=0.01
+    valid=300/300, power=0.030
+[1/144] randomized_blocks, paired_pairs, blocks=8, retest=20, delta=0.01
+    valid=300/300, power=0.020
+[2/144] randomized_blocks, levels_ols, blocks=8, retest=20, delta=0.02
+    valid=300/300, power=0.007
+[2/144] randomized_blocks, paired_pairs, blocks=8, retest=20, delta=0.02
+    valid=300/300, power=0.020
+[3/144] randomized_blocks, levels_ols, blocks=8, retest=20, delta=0.03

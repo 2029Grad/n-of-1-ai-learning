@@ -223,3 +223,19 @@ Tau = 0.25 was the only value within the acceptable range, so I selected it as t
 **Interpretation:** The results support a measurement-ceiling explanation for the power drop at large treatment effects. The simulated learners continue gaining skill, but the 200-item pool does not contain sufficiently difficult problems to measure that growth. The ability estimator is also bounded between -4 and 4, so estimates eventually saturate. This makes large true effects appear smaller in the measured data. The problem is therefore not necessarily that large learning effects are harder to detect; the current measurement system loses the ability to represent them accurately.
 **Limitations:** These are simulated results, not evidence from real learners. The diagnostic uses a fixed 200-item pool and a bounded ability-estimation grid. The theoretical information calculation also assumes the specified distribution of item difficulties. Additionally, the randomized-block OLS analysis still needs further false-positive calibration before its power estimates can be treated as reliable.
 **Next:** Expand the item difficulty pool and ability-estimation range, then rerun the diagnostic and MDE sweeps. Also test whether the revised measurement system restores accurate effect estimates at larger treatment effects and recalibrate the null false-positive rate.
+
+
+# Entry 18: December 27, 2026
+
+**Goal:** Fix the measurement and statistical-analysis problems identified in the earlier power sweeps, then rerun the minimum-detectable-effect analysis with a more realistic effect-size grid.
+**Methods:** Added `levels_ols`, which regresses checkpoint ability estimates on time and cumulative A sessions, and `paired_pairs`, which compares paired A/B block gains. Expanded the item-difficulty pool from N(0, 1) to N(0, 2) to reduce the measurement ceiling. Used effect sizes from 0.01 to 0.30, equivalent to 2.5–75 retest points per 10 sessions.
+**Null calibration:** With 1,000 simulated learners, 12 blocks, and 20 adaptive retest problems, the false-positive rates were 4.5% for randomized blocks with levels OLS, 5.1% for randomized blocks with paired pairs, and 4.7% for interleaved schedules with trend OLS. All three were within the 3.5–6.5% target range.
+**MDE v2 setup:** Ran 300 simulations per analysis row using seed 2026, block length 3, 8/12/24/36 blocks, 20/40 retest problems per checkpoint, and the N(0, 2) item pool. The sweep produced 216 analysis rows, with 64,794 valid simulations out of 64,800 attempted.
+**Results:** Three configurations reached 80% power:
+- Randomized blocks + paired pairs, 24 blocks, 40 retest problems: 92.0% power at delta = 0.30.
+- Randomized blocks + paired pairs, 36 blocks, 20 retest problems: 86.7% power at delta = 0.30.
+- Randomized blocks + paired pairs, 36 blocks, 40 retest problems: 99.3% power at delta = 0.20.
+The most efficient tested configuration to cross 80% used 36 blocks and 20 retest problems per checkpoint. It required 740 total retest problems across 108 experimental sessions and achieved 86.7% power at delta = 0.30.
+**Interpretation:** Randomized blocks with paired-pairs analysis performed best in the tested MDE v2 configurations. Widening the item pool addressed the specific measurement-ceiling problem identified in Entry 17, but non-monotonic power remained in several configurations.
+**Limitations:** Null calibration was measured at 12 blocks and 20 retest problems, not at every MDE configuration. The larger configurations therefore still need their own null tests. The paired-pairs method also needs additional validation. The effect-size grid is coarse, and the simulator does not establish results for real learners.
+**Next:** Run null simulations at the larger configurations, investigate remaining non-monotonicity, and refine the effect-size grid around the observed 80% crossings before treating any MDE as final.

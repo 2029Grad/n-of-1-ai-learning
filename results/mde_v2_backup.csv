@@ -1,0 +1,5 @@
+schedule,analysis,n_blocks,block_len,n_retest,delta,points_per_10_sessions,pool_sd,simulations_attempted,valid_simulations,invalid_simulations,power,mean_estimate,mean_standard_error,first_delta_at_80,sustained_mde80_delta,sustained_mde80_points
+randomized_blocks,levels_ols,8,3,20,0.01,2.5,2.0,300,300,0,0.03,0.00979409746137202,0.16608018973675617,,,
+randomized_blocks,paired_pairs,8,3,20,0.01,2.5,2.0,300,300,0,0.02,0.005466666666666671,0.15800113872306334,,,
+randomized_blocks,levels_ols,8,3,20,0.02,5.0,2.0,300,300,0,0.006666666666666667,0.012951018571326987,0.16431231654737877,,,
+randomized_blocks,paired_pairs,8,3,20,0.02,5.0,2.0,300,300,0,0.02,0.025922222222222232,0.15714157802194317,,,

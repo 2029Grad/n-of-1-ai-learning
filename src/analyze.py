@@ -1,6 +1,6 @@
 
 import numpy as np
-from scipy.stats import t, norm, ttest_ind
+from scipy.stats import t, norm, ttest_ind, ttest_1samp
 
 def _design_matrix(d_hat, nA, j):
     y = np.asarray(d_hat, dtype=float)
@@ -22,7 +22,6 @@ def _design_matrix(d_hat, nA, j):
         )
     return y, X
 
-
 def naive_test(d_hat, nA, block_len):
     y = np.asarray(d_hat, dtype=float)
     nA = np.asarray(nA, dtype=float)
@@ -38,7 +37,6 @@ def naive_test(d_hat, nA, block_len):
     result = ttest_ind(y[is_A], y[is_B], equal_var=False)
     return float(difference), float(result.pvalue)
 
-
 def trend_ols(d_hat, nA, j):
     y, X = _design_matrix(d_hat, nA, j)
     xtx = X.T @ X
@@ -53,7 +51,6 @@ def trend_ols(d_hat, nA, j):
     statistic = beta[2] / se
     p_value = 2 * t.sf(abs(statistic), df=df)
     return float(beta[2]), float(se), float(p_value)
-
 
 def bayes(d_hat, nA, j, tau=0.25):
     if tau <= 0:
@@ -77,6 +74,69 @@ def bayes(d_hat, nA, j, tau=0.25):
         float(effect_sd),
         float(p_pos)
     )
+
+def levels_ols(theta_hat, nA, block_len):
+    y = np.asarray(theta_hat, dtype=float)
+    nA = np.asarray(nA, dtype=float)
+    if len(y) != len(nA) + 1:
+        raise ValueError("theta_hat must have one more value than nA.")
+    if len(y) <= 3:
+        raise ValueError("At least 4 checkpoints are needed.")
+    if not np.all(np.isfinite(y)) or not np.all(np.isfinite(nA)):
+        raise ValueError("Inputs must be finite.")
+    if np.any(nA < 0) or np.any(nA > block_len):
+        raise ValueError("Invalid A-session counts.")
+    j = np.arange(len(y))
+    cumA = np.concatenate(([0.0], np.cumsum(nA)))
+    X = np.column_stack([np.ones(len(y)), j, cumA])
+    if np.linalg.matrix_rank(X) < 3:
+        raise ValueError("Design matrix is rank deficient.")
+    beta = np.linalg.lstsq(X, y, rcond=None)[0]
+    residuals = y - X @ beta
+    df = len(y) - 3
+    sigma2 = np.sum(residuals ** 2) / df
+    covariance = np.linalg.inv(X.T @ X)
+    se = np.sqrt(sigma2 * covariance[2, 2])
+    if se == 0:
+        raise ValueError("Standard error is zero.")
+    statistic = beta[2] / se
+    p_value = 2 * t.sf(abs(statistic), df)
+    return float(beta[2]), float(se), float(p_value)
+
+def paired_pairs(d_hat, nA, block_len):
+    y = np.asarray(d_hat, dtype=float)
+    nA = np.asarray(nA, dtype=float)
+    if len(y) != len(nA):
+        raise ValueError("d_hat and nA must have equal lengths.")
+    if len(y) < 4 or len(y) % 2 != 0:
+        raise ValueError("Need an even number of at least 4 blocks.")
+    if not np.all(np.isfinite(y)) or not np.all(np.isfinite(nA)):
+        raise ValueError("Inputs must be finite.")
+    pair_differences = []
+    for i in range(0, len(y), 2):
+        first_A = nA[i] == block_len
+        second_A = nA[i + 1] == block_len
+        first_B = nA[i] == 0
+        second_B = nA[i + 1] == 0
+        if not ((first_A and second_B) or (first_B and second_A)):
+            raise ValueError(
+                "Each pair must contain one full A block and one full B block."
+            )
+        if first_A:
+            gain_A, gain_B = y[i], y[i + 1]
+        else:
+            gain_A, gain_B = y[i + 1], y[i]
+
+        pair_differences.append(
+            (gain_A - gain_B) / block_len
+        )
+    pair_differences = np.asarray(pair_differences)
+    if len(pair_differences) < 2:
+        raise ValueError("Need at least two block pairs.")
+    result = ttest_1samp(pair_differences, popmean=0.0)
+    effect = np.mean(pair_differences)
+    se = np.std(pair_differences, ddof=1) / np.sqrt(len(pair_differences))
+    return float(effect), float(se), float(result.pvalue)
 
 if __name__ == "__main__":
     rng = np.random.default_rng(2026)
