@@ -148,61 +148,79 @@ def make_error_vs_retest_length():
 # FIGURE 3: False-positive rates
 # ---------------------------------------------------------
 
-def make_false_positive():
-    rows = read_csv("nulltest_v2.csv")
-    # Match the analysis methods used in Figure 4.
-    selected_analyses = {
-        "randomized_blocks": "paired_pairs",
-        "interleaved": "trend_ols",
-    }
-    labels = []
-    rates = []
-    for row in rows:
-        schedule = row["schedule"]
-        analysis = selected_analyses.get(schedule)
-        if analysis is None:
-            continue
-        rate = row[f"{analysis}_rate"]
-        valid = int(row[f"{analysis}_valid"])
-        if not rate or valid == 0:
-            continue
-        schedule_label = (
-            "Randomized blocks"
-            if schedule == "randomized_blocks"
-            else "Interleaved"
-        )
-        labels.append(f"{schedule_label}\n{analysis}")
-        rates.append(float(rate))
-    if not rates:
-        raise ValueError("No valid false-positive rates found in nulltest_v2.csv.")
 
-    fig, ax = plt.subplots(figsize=FIGSIZE)
-    x = np.arange(len(labels))
-    bars = ax.bar(x, rates)
+def make_false_positive():
+    configurations = [
+        ("12 blocks, 20 retests", "nulltest_v2.csv"),
+        ("24 blocks, 40 retests", "nulltest_v2_blocks24_retest40.csv"),
+        ("36 blocks, 40 retests", "nulltest_v2_blocks36_retest40.csv"),
+    ]
+    methods = [
+        ("blocked", "trend_ols", "Blocked\nTrend OLS"),
+        ("blocked", "levels_ols", "Blocked\nLevels OLS"),
+        ("randomized_blocks", "trend_ols", "Randomized\nTrend OLS"),
+        ("randomized_blocks", "levels_ols", "Randomized\nLevels OLS"),
+        ("randomized_blocks", "paired_pairs", "Randomized\nPaired comparisons"),
+        ("interleaved", "trend_ols", "Interleaved\nTrend OLS"),
+        ("interleaved", "levels_ols", "Interleaved\nLevels OLS"),
+    ]
+    values = {}
+    for config_label, filename in configurations:
+        rows = read_csv(filename)
+        for row in rows:
+            schedule = row["schedule"]
+            for method_schedule, analysis, method_label in methods:
+                if schedule != method_schedule:
+                    continue
+                rate = row[f"{analysis}_rate"]
+                valid = int(row[f"{analysis}_valid"])
+                if rate and valid > 0:
+                    values[(config_label, method_label)] = float(rate)
+    fig, ax = plt.subplots(figsize=(12, 6))
+    x = np.arange(len(methods))
+    width = 0.24
+    offsets = [-width, 0, width]
+    for (config_label, filename), offset in zip(
+        configurations, offsets
+    ):
+        rates = [
+            values.get((config_label, method_label), np.nan)
+            for _, _, method_label in methods
+        ]
+        ax.bar(
+            x + offset,
+            rates,
+            width,
+            label=config_label,
+        )
+    # Nominal significance level and acceptable calibration range.
+    ax.axhspan(
+        0.035,
+        0.065,
+        color="gray",
+        alpha=0.18,
+        label="Calibration target (3.5–6.5%)",
+    )
     ax.axhline(
         0.05,
-        linestyle="--",
         color="black",
+        linestyle="--",
         linewidth=1.2,
         label="Nominal 5% level",
     )
     ax.set_xticks(x)
-    ax.set_xticklabels(labels)
+    ax.set_xticklabels(
+        [method_label for _, _, method_label in methods]
+    )
     ax.set_ylabel("False-positive rate")
-    ax.set_title("False-positive rates for selected designs")
-    ax.set_ylim(0, max(0.08, max(rates) * 1.3))
-    ax.legend()
-    for bar, rate in zip(bars, rates):
-        ax.annotate(
-            f"{rate:.1%}",
-            (bar.get_x() + bar.get_width() / 2, bar.get_height()),
-            xytext=(0, 4),
-            textcoords="offset points",
-            ha="center",
-            fontsize=10,
-        )
+    ax.set_title("False-positive calibration across methods and configurations")
+    ax.set_ylim(0, 0.55)
+    ax.yaxis.set_major_formatter(
+        plt.FuncFormatter(lambda value, _: f"{value:.0%}")
+    )
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend(loc="upper left", fontsize=9)
     save_figure(fig, "false_positive.png")
-
 
 # ---------------------------------------------------------
 # FIGURE 4: MDE v2 power by design

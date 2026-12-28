@@ -1,0 +1,4 @@
+schedule,n_blocks,block_len,n_retest,simulations,naive_rate,naive_valid,trend_ols_rate,trend_ols_valid,levels_ols_rate,levels_ols_valid,paired_pairs_rate,paired_pairs_valid
+blocked,36,3,40,1000,,0,0.0,1000,0.362,1000,,0
+randomized_blocks,36,3,40,1000,,0,0.1,1000,0.036,1000,0.053,1000
+interleaved,36,3,40,1000,,0,0.046,1000,0.217,1000,,0

@@ -74,7 +74,7 @@ These outcomes will be evaluated separately. A reduction in estimation error alo
 ### 4.6 Risks and Mitigation
 | Risk | How I Will Detect It | What I Will Do |
 |---|---|---|
-| Simulation artifacts | Compare simulated results with expected behavior and investigate unexpected patterns. One possible artifact has already been identified and is being fixed. | Correct the implementation, add tests, and rerun affected simulations. |
+| Simulation artifacts | A simulation artifact was identified, corrected, and the affected simulations rerun. | Maintain regression tests and verify future simulation outputs against expected behavior. |
 | Incorrect model assumptions | Compare model predictions with observed practice and retest patterns; test sensitivity to assumptions. | Evaluate alternative model assumptions and report where conclusions change. |
 | Carryover between protocols | Examine whether previous sessions predict later retest performance. | Include carryover in the model and interpret protocol comparisons cautiously. |
 | Lack of blinding | Recognize that I will know which study method I am using during my own pilot. | Randomize protocol order, standardize procedures, automate recording where possible, and report this limitation. |
@@ -86,7 +86,7 @@ Build the simulated learner, skill estimator, adaptive retesting system, and ini
 
 **Phase 2: Model Improvement (January–February 2027)**
 
-Fix identified simulation artifacts and rerun the statistical power analysis. Add richer learning outcomes, including hint use and response time (E3). Implement hierarchical priors that allow information to be shared across simulated learners. Develop trend analysis and model-misfit checks (E4).
+Continue improving the model and analysis. The previously identified simulation artifacts have been corrected, regression tests added, and affected simulations rerun. Remaining work includes adding richer learning outcomes, including hint use and response time (E3); evaluating hierarchical priors that allow information to be shared across simulated learners; and developing trend analysis and model-misfit checks (E4).
 
 **Phase 3: Personal Pilot (After School Research Approval)**
 

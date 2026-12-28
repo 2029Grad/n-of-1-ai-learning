@@ -2,6 +2,7 @@
 import csv
 from pathlib import Path
 import numpy as np
+import argparse
 
 if __package__:
     from .learner import LearnerParams
@@ -35,8 +36,7 @@ ANALYSES = [
     "levels_ols",
     "paired_pairs",
 ]
-
-def run_null_test():
+def run_null_test(n_blocks=N_BLOCKS,n_learners=N_LEARNERS,n_retest=N_RETEST,):
     rng = np.random.default_rng(SEED)
     params = LearnerParams(lam=0.05)
     counts = {
@@ -47,14 +47,14 @@ def run_null_test():
         for schedule in SCHEDULES
     }
     for schedule in SCHEDULES:
-        print(f"\nRunning {schedule}...", flush=True)
-        for i in range(N_LEARNERS):
+        print(f"\nRunning {schedule} ({n_learners} learners)...", flush=True)
+        for i in range(n_learners):
             result = run_experiment(
                 kind=schedule,
-                n_blocks=N_BLOCKS,
+                n_blocks=n_blocks,
                 block_len=BLOCK_LEN,
                 delta=0.0,
-                n_retest=N_RETEST,
+                n_retest=n_retest,
                 mode="adaptive",
                 params=params,
                 rng=rng,
@@ -90,12 +90,13 @@ def run_null_test():
                     pass
             if (i + 1) % 100 == 0:
                 print(
-                    f"  {i + 1}/{N_LEARNERS}",
+                    f"  {i + 1}/{n_learners}",
                     flush=True,
                 )
     rows = []
     for schedule in SCHEDULES:
-        row = {"schedule": schedule}
+        row = {"schedule": schedule,"n_blocks": n_blocks,"block_len": BLOCK_LEN,"n_retest": n_retest,"simulations": n_learners,
+}
         for name in ANALYSES:
             valid = counts[schedule][name]["valid"]
             rejections = counts[schedule][name]["rejections"]
@@ -116,9 +117,15 @@ def run_null_test():
             print(f"{label:>16}", end="")
         print()
     output = Path(__file__).resolve().parent.parent
-    output = output / "results" / "nulltest_v2.csv"
+    output = output / "results" / f"nulltest_v2_blocks{n_blocks}.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["schedule"]
+    fields = [
+        "schedule",
+        "n_blocks",
+        "block_len",
+        "n_retest",
+        "simulations",
+    ]
     for name in ANALYSES:
         fields.extend([f"{name}_rate", f"{name}_valid"])
     with output.open("w", newline="", encoding="utf-8") as f:
@@ -134,4 +141,13 @@ def run_null_test():
                 print(f"  {row['schedule']}: {name} = {rate:.3%}")
 
 if __name__ == "__main__":
-    run_null_test()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--blocks", type=int, default=N_BLOCKS)
+    parser.add_argument("--learners", type=int, default=N_LEARNERS)
+    parser.add_argument("--retest", type=int, default=N_RETEST)
+    args = parser.parse_args()
+    run_null_test(
+        n_blocks=args.blocks,
+        n_learners=args.learners,
+        n_retest=args.retest,
+    )

@@ -2,7 +2,7 @@
 
 ### 1. The Question
 
-Can one student figure out whether studying with AI helps them remember and use what they learned, and how many problems does it take to find out?
+Can one student figure out whether studying with AI helps them remember and use what they learned, and how many problems and sessions does it take to find out?
 
 ### 2. Why It Matters
 
@@ -16,20 +16,44 @@ There's another problem: learning doesn't reset between study sessions. Some ski
 
 ### 4. What I Built
 
-I built a computer model of one student. It simulates how the student's skill changes across study sessions, including learning, forgetting, and carryover from previous study methods. I also built a skill estimator and an adaptive test that chooses questions based on what the system still needs to measure.
+I built a computer model of one student. It simulates how the student's skill changes across study sessions, including learning, forgetting, and carryover from previous study methods. I also built a skill estimator based on Item Response Theory (IRT) and an adaptive test that chooses questions based on what the system still needs to measure.
 
 ### 5. Finding 1: The Information Limit
 
-Each question can only tell us so much about a student's skill. My information calculation estimates that, under the current assumptions, ideal adaptive question selection could reduce estimation error by at most **14.8%**. That is equivalent to using about **27.4% fewer questions** for the same measurement precision. This is a theoretical limit under the model, not a result from real students.
+Each question can only tell us so much about a student's skill. My information calculation estimates that, under the current assumptions, ideal adaptive question selection could reduce estimation error by at most **14.8%**. That is equivalent to using about **27.4% fewer questions** for the same measurement precision. This is a theoretical result under the model, not a result from real students.
 
-### 6. Finding 2: What Still Needs Fixing
+### 6. Finding 2: Statistical Calibration
 
-My power analysis is not ready to produce a trustworthy answer about how many problems are enough. I diagnosed a measurement ceiling: simulated learners can become more skilled than the available questions and the estimator can represent, making large effects appear smaller than they really are. I also found that randomized-block analyses reject too many null simulations. I am fixing the measurement and statistical problems before rerunning the power analysis.
+I tested whether the statistical methods would incorrectly report an effect when the simulated treatment effect was actually zero. Three combinations passed the project's false-positive calibration target across the tested configurations:
 
-### 7. What I Need
+- Randomized study blocks analyzed with levels OLS.
+- Randomized study blocks analyzed with paired block comparisons.
+- Interleaved study sessions analyzed with trend OLS.
+
+This matters because a power analysis is only useful when its statistical method controls false positives appropriately.
+
+### 7. Finding 3: Small Effects Are Difficult to Detect
+
+I ran a power analysis across 216 configurations, varying the number of study blocks, test questions, schedules, and simulated treatment effects.
+
+Even in the strongest tested configuration, which used 36 blocks, 108 study sessions, and 1,480 retest problems, the system had:
+
+| Simulated effect per session | Statistical power |
+|---:|---:|
+| 0.08 | 25.0% |
+| 0.10 | 40.3% |
+| 0.15 | 72.0% |
+| 0.20 | 90.0% |
+| 0.30 | 99.3% |
+
+The results suggest that the system can detect large effects, but has difficulty detecting smaller ones, even with a substantial number of questions and sessions.
+
+These are simulation results, not evidence that the same effects or detection rates would occur in real students. The exact minimum detectable effect also remains uncertain because the simulation tested a limited set of effect sizes.
+
+### 8. What I Need
 
 I'd especially value your thoughts on three questions:
 
 1. Is my research question clear, and does the problem matter?
-2. Are my simulated student and study methods realistic enough to test the question?
+2. Are my simulated student, learning dynamics, and study methods realistic enough to test the question?
 3. What important weakness or alternative approach am I missing?
