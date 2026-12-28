@@ -1,0 +1,5 @@
+schedule,analysis,n_blocks,block_len,n_retest,simulations,seed,valid,rejections,false_positive_rate
+randomized_blocks,paired_pairs,24,3,20,500,2026,500,28,0.056
+randomized_blocks,paired_pairs,24,3,40,500,2026,500,21,0.042
+randomized_blocks,paired_pairs,36,3,20,500,2026,500,20,0.04
+randomized_blocks,paired_pairs,36,3,40,500,2026,500,24,0.048

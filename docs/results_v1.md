@@ -40,40 +40,58 @@ The subsequent MDE v2 sweep widened the item pool to N(0, 2). This is an improve
 
 ## 3. Null false-positive calibration
 
-Sources:
+**Sources:**
 - `results/nulltest_v2.csv`
 - `results/nulltest_v2_blocks24_retest40.csv`
 - `results/nulltest_v2_blocks36_retest40.csv`
+- `results/nulltest_v3.csv`
 
-The calibration target was a false-positive rate between 3.5% and 6.5%, around the nominal 5% significance level.
+The null calibration evaluated whether the experimental analyses controlled false positives when the simulated treatment effect was zero (\(\delta = 0\)). The prespecified acceptable false-positive rate was 3.5%–6.5%, centered around the nominal 5% significance level.
 
-The 12-block test used 1,000 simulated learners, 3 sessions per block, 20 adaptive retest problems, delta = 0, and seed 2026.
+The original 12-block test used 1,000 simulated learners, 3 sessions per block, 20 adaptive retest problems per checkpoint, and seed 2026. The original 24- and 36-block tests also used 1,000 simulated learners and 3 sessions per block, but used 40 adaptive retest problems per checkpoint.
 
-The 24- and 36-block tests used 1,000 simulated learners, 3 sessions per block, 40 adaptive retest problems, and delta = 0.
+### Original calibration results
 
-| Schedule | Analysis | 12 blocks, 20 retests | 24 blocks, 40 retests | 36 blocks, 40 retests |
-|---|---|---:|---:|---:|
-| Blocked | trend_ols | 0.6% | 0.0% | 0.0% |
-| Blocked | levels_ols | 18.9% | 49.2% | 36.2% |
-| Blocked | paired_pairs | N/A | N/A | N/A |
-| Randomized blocks | trend_ols | 8.6% | 10.8% | 10.0% |
-| Randomized blocks | levels_ols | 4.5% | 4.1% | 3.6% |
-| Randomized blocks | paired_pairs | 5.1% | 5.2% | 5.3% |
-| Interleaved | trend_ols | 4.7% | 6.1% | 4.6% |
-| Interleaved | levels_ols | 8.3% | 20.2% | 21.7% |
-| Interleaved | paired_pairs | N/A | N/A | N/A |
+| Schedule | Analysis | 12 blocks, 20 retests | 24 blocks, 40 retests | 36 blocks, 40 retests | Status |
+|---|---|---:|---:|---:|---|
+| Blocked | trend_ols | 0.6% | 0.0% | 0.0% | FAIL (too conservative) |
+| Blocked | levels_ols | 18.9% | 49.2% | 36.2% | FAIL |
+| Blocked | paired_pairs | N/A | N/A | N/A | Not valid |
+| Randomized blocks | trend_ols | 8.6% | 10.8% | 10.0% | FAIL |
+| Randomized blocks | levels_ols | 4.5% | 4.1% | 3.6% | PASS |
+| Randomized blocks | paired_pairs | 5.1% | 5.2% | 5.3% | PASS |
+| Interleaved | trend_ols | 4.7% | 6.1% | 4.6% | PASS |
+| Interleaved | levels_ols | 8.3% | 20.2% | 21.7% | FAIL |
+| Interleaved | paired_pairs | N/A | N/A | N/A | Not valid |
 
 N/A indicates that an analysis did not produce valid estimates, not a zero false-positive rate.
 
-**Interpretation:** Three design-analysis combinations stayed within the prespecified calibration range across the tested configurations:
+Three schedule-analysis combinations remained within the prespecified calibration range across the original tested configurations:
 
 - Randomized blocks analyzed with levels OLS.
 - Randomized blocks analyzed with paired block comparisons.
 - Interleaved schedules analyzed with trend OLS.
 
-Other combinations failed the calibration target or did not produce valid estimates. In particular, blocked schedules analyzed with levels OLS had substantially inflated false-positive rates.
+The other combinations either exceeded the calibration range, were too conservative, or did not produce valid estimates. In particular, blocked schedules analyzed with levels OLS had substantially inflated false-positive rates.
 
-The 12-block calibration used 20 retest problems, while the 24- and 36-block calibrations used 40. These checks support the selected analysis methods at the tested configurations; they do not establish calibration for every possible configuration.
+### Additional paired-comparison null check
+
+A separate null simulation evaluated randomized-block paired comparisons using 500 simulated learners per configuration, a block length of 3 sessions, \(\delta = 0\), and seed 2026. This check tested both 20 and 40 retest problems at both 24 and 36 blocks.
+
+| Blocks | Retest problems per checkpoint | Simulations | Valid | False positives | False-positive rate |
+|---:|---:|---:|---:|---:|---:|
+| 24 | 20 | 500 | 500 | 28 | 5.6% |
+| 24 | 40 | 500 | 500 | 21 | 4.2% |
+| 36 | 20 | 500 | 500 | 20 | 4.0% |
+| 36 | 40 | 500 | 500 | 24 | 4.8% |
+
+All four configurations fell within the prespecified 3.5%–6.5% calibration range. This provides additional evidence that randomized-block paired comparisons maintain acceptable false-positive rates across these larger experimental designs.
+
+### Interpretation
+
+The null simulations support three calibrated schedule-analysis combinations: randomized blocks with levels OLS, randomized blocks with paired block comparisons, and interleaved schedules with trend OLS. The additional paired-comparison check provides further evidence for the randomized-block paired method at 24 and 36 blocks with both tested retest lengths.
+
+These findings are limited to the configurations and simulator assumptions tested. They do not establish calibration for every possible schedule, analysis method, or experimental configuration, and they have not been validated on human learners.
 
 ## 4. MDE v2 power sweep
 
@@ -142,7 +160,7 @@ The number of sessions is not automatically the number of calendar days. That co
 
 ### Effect-size interpretation
 
-Effect sizes are reported directly as changes on the simulator's skill scale per experimental session. They should not be converted into retest-score points or percentages without additional validation.
+Effect sizes are reported as changes in logits of skill per experimental session. They should not be converted into retest-score points or percentages without additional validation.
 
 ### Non-monotonic power
 
@@ -152,26 +170,19 @@ Consequently, the first observed crossing of 80% should not automatically be tre
 
 ## 5. What can be concluded
 
-The simulations suggest that an adaptive N-of-1 testing system can detect sufficiently large effects of an AI-assisted study protocol under some experimental designs.
+At effects of 0.08 logits of skill per session or less, the best tested design achieved only 25.0% power. Power increased to 40.3% at an effect of 0.10 and 72.0% at 0.15. Only effects of 0.20 or greater reached at least 90% power. The strongest configuration used 36 blocks, 40 retest problems per checkpoint, 108 experimental sessions, and 1,480 total retest problems. These results indicate that a single learner's treatment effect must be very large for this design to detect it reliably.
 
-However, the system did not reliably detect smaller effects. Even in the strongest tested configuration, with 36 blocks and 40 retest problems per checkpoint, observed power was:
+The information calculation provides a separate theoretical result: under the specified item-difficulty distribution, adaptive item selection can reduce estimation error by at most 14.79%, equivalent to using 27.39% fewer problems for the same precision. This is a theoretical information bound, not an observed improvement in human learners.
 
-- 25.0% for an effect of 0.08.
-- 40.3% for an effect of 0.10.
-- 72.0% for an effect of 0.15.
+The null simulations identified three calibrated design-analysis combinations at the tested settings: randomized blocks with levels OLS, randomized blocks with paired block comparisons, and interleaved schedules with trend OLS. Other combinations failed calibration or did not produce valid estimates.
 
-The strongest configuration reached 90.0% power at an effect of 0.20 and 99.3% at an effect of 0.30.
-
-That strongest configuration required 108 experimental sessions and 1,480 retest problems. Therefore, the results do not show that the system can efficiently detect modest learning effects. Instead, they identify a substantial measurement and experimental-design challenge for single-learner studies.
-
-The null simulations support three calibrated design-analysis combinations at the tested settings. This makes the power findings more interpretable, but does not establish that the simulator accurately represents human learning.
+These findings are conditional on the simulator's assumptions. They do not establish that the system accurately measures learning in real people, or that adaptive testing will produce the same information gains in practice.
 
 ## 6. Limitations
 
 1. All results are simulated; no human participants or real learning outcomes are represented.
 2. The simulator assumes a specified learning, forgetting, and carryover model. Real learners may behave differently.
-3. Null calibration was tested at 12 blocks with 20 retest problems and at 24 and 36 blocks with 40 retest problems. Other configurations have not all received matching null checks.
-4. Some schedule-analysis combinations had inflated or overly conservative false-positive rates and should not be used for confirmatory conclusions.
+3. Null calibration was tested at 12 blocks with 20 retest problems and at 24 and 36 blocks with 40 retest problems using the original calibration runs. An additional 500-simulation paired-comparison check covered 24 and 36 blocks with both 20 and 40 retest problems. Other configurations have not all received matching null checks.4. Some schedule-analysis combinations had inflated or overly conservative false-positive rates and should not be used for confirmatory conclusions.
 5. Power was non-monotonic in multiple configurations.
 6. The MDE effect grid is coarse, so the exact 80% power threshold remains unknown.
 7. The largest tested configuration requires 1,480 retest problems and 108 experimental sessions, which may be impractical for a real learner.
@@ -184,7 +195,7 @@ The null simulations support three calibrated design-analysis combinations at th
 | Experimental simulation | `src/experiment.py` |
 | Adaptive measurement | `src/adaptive.py`, `src/estimate.py` |
 | Analysis methods | `src/analyze.py` |
-| Null calibration | `src/nulltest.py`, `results/nulltest_v2.csv`, `results/nulltest_v2_blocks24_retest40.csv`, `results/nulltest_v2_blocks36_retest40.csv` |
+| Null calibration | `src/nulltest.py`, `results/nulltest_v2.csv`, `results/nulltest_v2_blocks24_retest40.csv`, `results/nulltest_v2_blocks36_retest40.csv`, `results/nulltest_v3.csv` |
 | MDE v2 sweep | `src/mde_v2.py`, `results/mde_v2.csv` |
 | Measurement-ceiling diagnostic | `src/diagnose.py` |
 | Information calculation | `src/info_bound.py` |
