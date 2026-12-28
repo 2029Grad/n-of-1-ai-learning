@@ -1,4 +1,3 @@
-
 import numpy as np
 from estimate import GRID, rasch_p, estimate_theta
 
