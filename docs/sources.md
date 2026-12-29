@@ -1,45 +1,96 @@
-# Literature Search 12/21/2026
+# Literature Search and Annotated References (December 28, 2026)
 
-**1. 7 Fellows, 7 Fellowships: Why N = 1 Matters in Program Evaluation**
-- Traditional medical education evaluations assume that aggregating learner scores accurately reflects a single, uniform training program, but this paper argues that evaluations actually capture unique "learner-program interactions" shaped by each trainee's individual identity. As a result, isolated negative evaluations ("N of 1" outliers) should not be dismissed as statistical noise, since they highlight real, meaningful experiences that aggregate scoring obscures and require educators to rethink how they interpret data and design curricula. 
-- individual-level
-- Group averages can hide individual learning experiences and individual-level research is important.
-**2. Statistical Power of Piecewise Regression Analyses of Single-Case Experimental Studies Addressing Behavior Problems**
-- This paper uses computer simulations to investigate how different design choices affect the statistical power of single-case experiments. It finds that the number of measurements, intervention strength, and frequency of the measured behavior can substantially affect whether researchers detect a real effect.
-- individual-level
-- Individual-level experiments can be scientifically rigorous. The design and number of measurements matter when trying to detect an effect reliably.
-**3. Single-Case Design, Analysis, and Quality Assessment for Intervention Research**
-- This paper explains how single-case experimental designs work and how they differ from ordinary case studies and large randomized controlled trials. It describes how repeated measurements, manipulation of an intervention, randomization, and replication can make individual-level experiments scientifically rigorous.
-- individual-level
-- Studying one individual can provide valid experimental evidence. Repeated measurements and controlled interventions can help establish whether an intervention caused a change.
-**4. Single-case experimental designs: Characteristics, changes, and challenges**
-- Alan Kazdin reviews the development, strengths, and limitations of single-case experimental designs. He explains how these designs help researchers understand behavior and evaluate interventions by examining changes within individuals.
-- individual-level
-- - Individual-level experiments are an established research tradition. Single-case designs have distinct strengths that complement group-level research.
-**5. Item Response Theory, Computerized Adaptive Testing, and PROMIS: Assessment of Physical Function**
-- This paper explains how Item Response Theory (IRT) and computerized adaptive testing (CAT) can make assessments more precise and efficient. Instead of giving everyone the same questions, CAT selects questions based on previous responses to estimate each person's ability more accurately.
-- individual measurement, group calibrated
-- Adaptive testing can estimate an individual's ability using fewer questions. Questions can be selected based on a person's previous responses rather than using a fixed test.
-**6. Adaptive measurement of cognitive function based on multidimensional item response theory**
-- Researchers developed a computerized adaptive test using multidimensional IRT to measure cognitive abilities across several areas, including memory, language, and executive function. Their simulations showed that an adaptive test using 11 items could produce scores highly correlated with scores from the full item bank, which contained 54 adaptive items.
-- individual measurement, group calibrated
-- Adaptive IRT can measure ability accurately with substantially fewer questions. Adaptive tests can provide efficient, repeated measurements of an individual's ability.
-**7. Challenges and solutions for N-of-1 design studies in health psychology**
-- This conceptual review explains why N-of-1 experiments can be useful for understanding how interventions affect individuals rather than relying exclusively on group averages. It identifies important challenges in designing these experiments, including carryover effects, participant adherence, randomization, statistical power, and choosing appropriate analysis methods.
-- individual-level
-- Group-level averages may not accurately represent how an intervention affects an individual. N-of-1 experiments require careful handling of carryover, randomization, and statistical power to produce reliable conclusions.
-**8. Impact of AI Tools on Learning Outcomes: Decreasing Knowledge and Over-Reliance**
-- This study investigates how allowing students to use AI affects their learning and understanding in a university operations research course. Its findings suggest that uncontrolled AI use can lead to disengagement and weaker understanding, although the experiment was modified before completion.
-- group-level
-- AI use may affect genuine understanding, not just immediate assignment performance. Using AI to complete work does not necessarily mean someone has learned the material.
-**9. College students' metacognitive awareness of generative-AI reliance: an experimental study of decision confidence and attribution bias**
-- This experiment studied how college students make decisions with and without ChatGPT, including whether they recognize when they rely on incorrect AI advice. It found that a short reflection prompt reduced students' acceptance of incorrect AI recommendations, suggesting that how students interact with AI matters.
-- group-level
-- Different ways of interacting with AI can produce different outcomes. AI reliance does not necessarily reflect genuine understanding or independent judgment.
-**10. Effective Personalized AI Tutors via LLM-Guided Reinforcement Learning**
-- Researchers developed an AI tutoring platform that uses reinforcement learning to select practice problems based on student-chatbot interactions. In a study involving students across ten high schools, adaptive problem sequencing improved unassisted final exam performance compared with a fixed problem sequence.
-- group-level experiment, individualized adaptation
-- AI tutoring and the way practice is structured can affect independent learning outcomes. Adaptive problem selection can improve the efficiency of learning and assessment.
+## Annotated sources
+
+### 1. Dyster (2026) — individual learner experiences in program evaluation
+**Status: OPENED**
+
+**APA reference**
+
+Dyster, T. G. (2026). 7 fellows, 7 fellowships: Why N = 1 matters in program evaluation. *ATS Scholar*. Advance online publication. https://doi.org/10.1093/atsscholar/aapag057
+
+**I cite this for:** The argument that aggregated educational evaluations can hide meaningful differences in individual learners' experiences.
+
+### 2. Wilbert et al. (2022) — statistical power in single-case studies
+**Status: OPENED**
+
+**APA reference**
+
+Wilbert, J., Börnert-Ringleb, M., & Lüke, T. (2022). Statistical power of piecewise regression analyses of single-case experimental studies addressing behavior problems. *Frontiers in Education, 7*, Article 917944. https://doi.org/10.3389/feduc.2022.917944
+
+**I cite this for:** The importance of measurement count, intervention strength, and design choices when evaluating statistical power in single-case experiments.
+
+### 3. Lobo et al. (2017) — single-case design methods
+**Status: OPENED**
+
+**APA reference**
+
+Lobo, M. A., Moeyaert, M., Baraldi Cunha, A., & Babik, I. (2017). Single-case design, analysis, and quality assessment for intervention research. *Journal of Neurologic Physical Therapy, 41*(3), 187–197. https://doi.org/10.1097/NPT.0000000000000187
+
+**I cite this for:** The methodological foundations of single-case experimental research, including repeated measurements, manipulation of conditions, randomization, and the limitations of reversal designs when an intervention has lasting effects.
+
+### 4. Kazdin (2021) — single-case experimental design foundations
+**Status: OPENED**
+
+**APA reference**
+
+Kazdin, A. E. (2021). Single-case experimental designs: Characteristics, changes, and challenges. *Journal of the Experimental Analysis of Behavior, 115*(1), 56–85. https://doi.org/10.1002/jeab.638
+
+**I cite this for:** The established methodological tradition of single-case experimental designs and their strengths and limitations.
+
+### 5. Fries et al. (2014) — IRT and computerized adaptive testing
+**Status: OPENED**
+
+**APA reference**
+
+Fries, J. F., Witter, J., Rose, M., Cella, D., Khanna, D., & Morgan-DeWitt, E. (2014). Item response theory, computerized adaptive testing, and PROMIS: Assessment of physical function. *The Journal of Rheumatology, 41*(1), 153–158. https://doi.org/10.3899/jrheum.130813
+
+**I cite this for:** The basic principle that computerized adaptive testing can select items based on earlier responses to estimate an individual's ability more efficiently.
+
+### 6. Gibbons et al. (2024) — adaptive cognitive measurement
+**Status: OPENED**
+
+**APA reference**
+
+Gibbons, R. D., Lauderdale, D. S., Wilson, R. S., Bennett, D. A., Arar, T., & Gallo, D. A. (2024). Adaptive measurement of cognitive function based on multidimensional item response theory. *Alzheimer's & Dementia: Translational Research & Clinical Interventions, 10*(4), Article e70018. https://doi.org/10.1002/trc2.70018
+
+**I cite this for:** An empirical example of multidimensional IRT being used to construct an adaptive assessment, including evidence that a shorter adaptive test can closely track a larger item bank.
+
+### 7. Kwasnicka et al. (2019) — N-of-1 design challenges
+**Status: OPENED**
+
+**APA reference**
+
+Kwasnicka, D., Inauen, J., Nieuwenboom, W., Nurmi, J., Schneider, A., Short, C. E., Dekkers, T., Williams, A. J., Bierbauer, W., Haukkala, A., Picariello, F., & Naughton, F. (2019). Challenges and solutions for N-of-1 design studies in health psychology. *Health Psychology Review, 13*(2), 163–178. https://doi.org/10.1080/17437199.2018.1564627
+
+**I cite this for:** The design challenges of within-person experiments, particularly carryover, sequencing, adherence, blinding, statistical power, and analysis selection.
+
+### 8. Bastani et al. (2025) — AI assistance and independent math learning
+**Status: OPENED; REPLACES THE PREPRINT PREVIOUSLY LISTED AS SOURCE 8**
+
+**APA reference**
+
+Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. *Proceedings of the National Academy of Sciences, 122*(26), Article e2422633122. https://doi.org/10.1073/pnas.2422633122
+
+**I cite this for:** The distinction between performing better while AI is available and actually acquiring skills that can be demonstrated independently afterward.
+
+### 9. Ren (2026) — metacognitive awareness of AI reliance
+**Status: OPENED**
+
+**APA reference**
+
+Ren, S. (2026). College students' metacognitive awareness of generative-AI reliance: An experimental study of decision confidence and attribution bias. *Frontiers in Psychology, 17*, Article 1926110. https://doi.org/10.3389/fpsyg.2026.1926110
+
+**I cite this for:** Evidence that the way students interact with AI, including reflection about AI advice, can affect reliance and independent judgment.
+
+### 10. Chung et al. (2026) — personalized AI tutoring and adaptive sequencing
+**Status: OPENED; PROCEEDINGS ABSTRACT**
+
+**APA reference**
+
+Chung, A. T.-H., Kung, L.-C., & Bastani, O. (2026). Effective personalized AI tutors via LLM-guided reinforcement learning. *Academy of Management Proceedings*. https://doi.org/10.5465/AMPROC.2026.17622abstract
+
+**I cite this for:** Recent work combining AI tutoring with adaptive sequencing of practice problems, showing that adaptive practice selection is an active research direction.
 
 # Novelty Check 12/21/2026
 
