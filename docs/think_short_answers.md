@@ -26,13 +26,13 @@ THINK would let me take the next step: an approved pilot on my own practice, wit
 - Guidance on school or institutional review before any human-subject pilot.
 - Support with research costs and access to statistical references and a student research cohort.
 
-**Draft (172 words):**
+**Draft (186 words):**
 
 No one around me can tell me whether my measurement model is wrong. I taught myself item response theory from papers, built a Rasch-based measurement system in Python, and I tested my tool with about ten people, but my parents, friends, or even teachers cannot review a psychometric model.
 
 THINK could give me a mentor in psychometrics or educational measurement. I would bring a specific question: whether a single-skill model is adequate for competition math, where algebra, geometry, and number theory problems may measure different skills. I also need guidance on human-subjects review before any learner pilot, so that a future study stays inside approved boundaries.
 
-THINK funding would cover costs I cannot easily meet myself such as hosting, website launches, or true testing. As a debater, I am used to having my claims challenged, and I want other student researchers to push back on my assumptions. These resources would help me move from a self-built simulation toward a method I can justify and, only after approval, use in a supervised pilot.
+THINK funding would help me access two reference books and cloud computing for larger simulations. Item Response Theory would strengthen my understanding of Rasch measurement, while Statistical Rethinking would improve my Bayesian analysis. Cloud computing would let me run simulation sweeps in parallel. I also need a psychometrics mentor to review my measurement model and guide me through the school research-review process before any human-subject pilot. These resources would help me make the project more rigorous and evaluate its limitations.
 
 ## C. Interest: academic background, personal interest, previous research experience.
 **150–250 words**
@@ -42,9 +42,9 @@ THINK funding would cover costs I cannot easily meet myself such as hosting, web
 - Personal motivation from using AI while studying and wanting to measure durable, independent learning.
 - Project work: literature review, Python learner simulation, experimental schedules, Rasch retesting, code tests, null calibration, and power simulations.
 
-**Draft (189 words):**
+**Draft (193 words):**
 
-I am drawn to math and computer science because they let me test an idea against reality. I compete in MathLeague each month, and last year I qualified for states and finished one spot short of Nationals. Speech and debate taught me the other half: to expect the strongest objection to my claim. I now apply that to my own work, writing five objections to my own study, with answers.
+I am drawn to math and computer science because they let me test an idea against reality. I compete in MathLeague each month, and last year I qualified for states and finished one spot short of Nationals. Speech and debate taught me the other half: to expect the strongest objection to my claim. I now apply that to my own work by identifying five major objections to my study and evaluating each against evidence.
 
 This project grew out of my own experience studying with AI. I wanted to know whether AI-assisted practice builds durable learning that transfers to unfamiliar problems. After reviewing work on N-of-1 experiments and adaptive testing, I built a Python simulation of one learner whose skill grows, fades, and carries over between study methods. My first power results looked wrong, so I traced the problem to a measurement ceiling in my own simulation and rebuilt my analysis around effect sizes the model can actually measure. These are preliminary simulation results, not evidence that the same effects occur in real learners.
 
@@ -52,13 +52,12 @@ This is my first independent research project. I also built a practice tool and 
 
 ## D. Qualifications: current skills and skills needed to complete the project.
 **100–200 words**
-
 **Facts to include:**
 - Current skills: Python, simulation, experimental-design implementation, Rasch-based adaptive retesting, statistical analysis, and testing code.
 - Skills to develop: formal psychometrics and educational measurement.
 - Further needs: mixed-effects or Bayesian modeling and the IRB/school research-review process.
 
-**Draft (173 words):**
+**Draft (172 words):**
 
 I can use Python to build and test a research simulation from scratch. I wrote the learner model (forgetting, carryover), the Rasch-based adaptive retesting, and the analysis code, compared blocked, randomized-block, and interleaved schedules, and checked the work with automated tests and 1,000-run null simulations. When my first power results looked wrong, I found the cause myself.
 
