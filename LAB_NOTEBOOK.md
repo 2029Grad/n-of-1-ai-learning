@@ -239,3 +239,24 @@ The most efficient tested configuration to cross 80% used 36 blocks and 20 retes
 **Interpretation:** Randomized blocks with paired-pairs analysis performed best in the tested MDE v2 configurations. Widening the item pool addressed the specific measurement-ceiling problem identified in Entry 17, but non-monotonic power remained in several configurations.
 **Limitations:** Null calibration was measured at 12 blocks and 20 retest problems, not at every MDE configuration. The larger configurations therefore still need their own null tests. The paired-pairs method also needs additional validation. The effect-size grid is coarse, and the simulator does not establish results for real learners.
 **Next:** Run null simulations at the larger configurations, investigate remaining non-monotonicity, and refine the effect-size grid around the observed 80% crossings before treating any MDE as final.
+
+# Entry 19: December 29, 2026
+
+**Goal:** Test whether the revised analysis methods maintain an acceptable false-positive rate as the number of experimental blocks and retest problems increases.
+**Setup:** I ran null simulations with no true treatment effect. I compared blocked, randomized-block, and interleaved schedules using trend OLS, levels OLS, and paired-block comparisons where applicable. I evaluated three configurations: 12 blocks with 20 retest problems, 24 blocks with 40 retest problems, and 36 blocks with 40 retest problems. The target false-positive range was 3.5%-6.5%, centered on the nominal 5% rate.
+**Numbers:**
+
+| Schedule and analysis | 12 blocks / 20 retests | 24 blocks / 40 retests | 36 blocks / 40 retests |
+|---|---:|---:|---:|
+| Blocked + trend OLS | 0.6% | 0.0% | 0.0% |
+| Blocked + levels OLS | 18.9% | 49.2% | 36.2% |
+| Randomized blocks + trend OLS | 8.6% | 10.8% | 10.0% |
+| Randomized blocks + levels OLS | 4.5% | 4.1% | 3.6% |
+| Randomized blocks + paired pairs | 5.1% | 5.2% | 5.3% |
+| Interleaved + trend OLS | 4.7% | 6.1% | 4.6% |
+| Interleaved + levels OLS | 8.3% | 20.2% | 21.7% |
+
+Three methods stayed within the target range across all three configurations: randomized blocks with levels OLS, randomized blocks with paired-pairs analysis, and interleaved schedules with trend OLS. The other methods were either too conservative or produced inflated false-positive rates.
+**Interpretation:** The expanded tests show that calibration depends on both the schedule and the analysis method. Randomized blocks with paired-pairs analysis had the most consistent rates, ranging from 5.1% to 5.3%. Randomized blocks with levels OLS also remained within the target range, as did interleaved trend OLS. The original 12-block results alone would not have revealed how badly some methods performed at larger configurations.
+**Limits:** These are simulated null results, not evidence from real learners. Passing the null calibration test does not establish that a method has adequate power, unbiased effect estimates, or reliable probability estimates. The tests also cover only three configurations and one simulated learner model.
+**Next:** Use the three consistently calibrated methods in future power comparisons. Continue checking calibration at any new block and retest configurations before interpreting their power results.
