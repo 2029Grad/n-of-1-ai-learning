@@ -138,6 +138,85 @@ def paired_pairs(d_hat, nA, block_len):
     se = np.std(pair_differences, ddof=1) / np.sqrt(len(pair_differences))
     return float(effect), float(se), float(result.pvalue)
 
+
+def model_based(theta_hat, schedule, block_len, params):
+    y = np.asarray(theta_hat, dtype=float)
+    schedule = list(schedule)
+    if block_len <= 0:
+        raise ValueError("block_len must be positive.")
+
+    if len(schedule) == 0 or len(schedule) % block_len != 0:
+        raise ValueError("Schedule length must be divisible by block_len.")
+
+    if len(y) != len(schedule) // block_len + 1:
+        raise ValueError(
+            "theta_hat must contain one more value than the number of blocks."
+        )
+    if not np.all(np.isfinite(y)):
+        raise ValueError("theta_hat must contain only finite values.")
+    if not set(schedule).issubset({"ai_tutor", "worked_solution"}):
+        raise ValueError("Schedule contains an unknown protocol.")
+    if len(y) < 4:
+        raise ValueError("At least 3 blocks are needed.")
+    # Calculate the baseline trajectory for theta0 = 0 and delta = 0.
+    baseline = [0.0]
+    # Calculate the effect of initial skill after forgetting.
+    initial_skill_weight = [1.0]
+    # Calculate accumulated AI exposure, including carryover.
+    ai_exposure = [0.0]
+    previous_is_ai = False
+    for s, protocol in enumerate(schedule):
+        baseline_next = (
+            baseline[-1] * (1 - params.forget)
+            + params.g0 * np.exp(-params.lam * s)
+        )
+        baseline.append(baseline_next)
+        initial_next = (
+            initial_skill_weight[-1] * (1 - params.forget)
+        )
+        initial_skill_weight.append(initial_next)
+        current_is_ai = protocol == "ai_tutor"
+        exposure_next = (
+            ai_exposure[-1] * (1 - params.forget)
+            + float(current_is_ai)
+            + params.carry * float(previous_is_ai)
+        )
+        ai_exposure.append(exposure_next)
+        previous_is_ai = current_is_ai
+    # Keep only the values at retest checkpoints.
+    boundaries = np.arange(len(y)) * block_len
+    baseline_at_checkpoints = np.asarray(baseline)[boundaries]
+    initial_at_checkpoints = np.asarray(
+        initial_skill_weight
+    )[boundaries]
+    exposure_at_checkpoints = np.asarray(
+        ai_exposure
+    )[boundaries]
+    # Remove the known shared baseline learning.
+    adjusted_y = y - baseline_at_checkpoints
+    # Estimate starting skill and incremental AI effect together.
+    X = np.column_stack([
+        initial_at_checkpoints,
+        exposure_at_checkpoints
+    ])
+    if np.linalg.matrix_rank(X) < 2:
+        raise ValueError("The schedule cannot identify the AI effect.")
+    beta, _, _, _ = np.linalg.lstsq(X, adjusted_y, rcond=None)
+    residuals = adjusted_y - X @ beta
+    df = len(y) - 2
+    if df <= 0:
+        raise ValueError("Not enough checkpoints to estimate uncertainty.")
+    sigma2 = np.sum(residuals ** 2) / df
+    covariance = sigma2 * np.linalg.inv(X.T @ X)
+    effect = float(beta[1])
+    standard_error = float(np.sqrt(covariance[1, 1]))
+    if standard_error <= 0 or not np.isfinite(standard_error):
+        raise ValueError("Invalid standard error.")
+    statistic = effect / standard_error
+    p_value = 2 * t.sf(abs(statistic), df=df)
+    return effect, standard_error, float(p_value)
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng(2026)
     block_len = 3

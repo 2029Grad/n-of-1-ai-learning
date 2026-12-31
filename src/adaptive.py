@@ -1,5 +1,9 @@
 import numpy as np
-from estimate import GRID, rasch_p, estimate_theta
+
+if __package__:
+    from .estimate import GRID, rasch_p, estimate_theta
+else:
+    from estimate import GRID, rasch_p, estimate_theta
 
 def pick_next(theta_hat, pool, used):
     candidates = [i for i in range(len(pool)) if i not in used]

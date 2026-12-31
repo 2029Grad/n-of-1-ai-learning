@@ -1,0 +1,90 @@
+[1mdiff --git a/src/analyze.py b/src/analyze.py[m
+[1mindex 8c6273e..3625a37 100644[m
+[1m--- a/src/analyze.py[m
+[1m+++ b/src/analyze.py[m
+[36m@@ -138,6 +138,85 @@[m [mdef paired_pairs(d_hat, nA, block_len):[m
+     se = np.std(pair_differences, ddof=1) / np.sqrt(len(pair_differences))[m
+     return float(effect), float(se), float(result.pvalue)[m
+ [m
+[32m+[m
+[32m+[m[32mdef model_based(theta_hat, schedule, block_len, params):[m
+[32m+[m[32m    y = np.asarray(theta_hat, dtype=float)[m
+[32m+[m[32m    schedule = list(schedule)[m
+[32m+[m[32m    if block_len <= 0:[m
+[32m+[m[32m        raise ValueError("block_len must be positive.")[m
+[32m+[m
+[32m+[m[32m    if len(schedule) == 0 or len(schedule) % block_len != 0:[m
+[32m+[m[32m        raise ValueError("Schedule length must be divisible by block_len.")[m
+[32m+[m
+[32m+[m[32m    if len(y) != len(schedule) // block_len + 1:[m
+[32m+[m[32m        raise ValueError([m
+[32m+[m[32m            "theta_hat must contain one more value than the number of blocks."[m
+[32m+[m[32m        )[m
+[32m+[m[32m    if not np.all(np.isfinite(y)):[m
+[32m+[m[32m        raise ValueError("theta_hat must contain only finite values.")[m
+[32m+[m[32m    if not set(schedule).issubset({"ai_tutor", "worked_solution"}):[m
+[32m+[m[32m        raise ValueError("Schedule contains an unknown protocol.")[m
+[32m+[m[32m    if len(y) < 4:[m
+[32m+[m[32m        raise ValueError("At least 3 blocks are needed.")[m
+[32m+[m[32m    # Calculate the baseline trajectory for theta0 = 0 and delta = 0.[m
+[32m+[m[32m    baseline = [0.0][m
+[32m+[m[32m    # Calculate the effect of initial skill after forgetting.[m
+[32m+[m[32m    initial_skill_weight = [1.0][m
+[32m+[m[32m    # Calculate accumulated AI exposure, including carryover.[m
+[32m+[m[32m    ai_exposure = [0.0][m
+[32m+[m[32m    previous_is_ai = False[m
+[32m+[m[32m    for s, protocol in enumerate(schedule):[m
+[32m+[m[32m        baseline_next = ([m
+[32m+[m[32m            baseline[-1] * (1 - params.forget)[m
+[32m+[m[32m            + params.g0 * np.exp(-params.lam * s)[m
+[32m+[m[32m        )[m
+[32m+[m[32m        baseline.append(baseline_next)[m
+[32m+[m[32m        initial_next = ([m
+[32m+[m[32m            initial_skill_weight[-1] * (1 - params.forget)[m
+[32m+[m[32m        )[m
+[32m+[m[32m        initial_skill_weight.append(initial_next)[m
+[32m+[m[32m        current_is_ai = protocol == "ai_tutor"[m
+[32m+[m[32m        exposure_next = ([m
+[32m+[m[32m            ai_exposure[-1] * (1 - params.forget)[m
+[32m+[m[32m            + float(current_is_ai)[m
+[32m+[m[32m            + params.carry * float(previous_is_ai)[m
+[32m+[m[32m        )[m
+[32m+[m[32m        ai_exposure.append(exposure_next)[m
+[32m+[m[32m        previous_is_ai = current_is_ai[m
+[32m+[m[32m    # Keep only the values at retest checkpoints.[m
+[32m+[m[32m    boundaries = np.arange(len(y)) * block_len[m
+[32m+[m[32m    baseline_at_checkpoints = np.asarray(baseline)[boundaries][m
+[32m+[m[32m    initial_at_checkpoints = np.asarray([m
+[32m+[m[32m        initial_skill_weight[m
+[32m+[m[32m    )[boundaries][m
+[32m+[m[32m    exposure_at_checkpoints = np.asarray([m
+[32m+[m[32m        ai_exposure[m
+[32m+[m[32m    )[boundaries][m
+[32m+[m[32m    # Remove the known shared baseline learning.[m
+[32m+[m[32m    adjusted_y = y - baseline_at_checkpoints[m
+[32m+[m[32m    # Estimate starting skill and incremental AI effect together.[m
+[32m+[m[32m    X = np.column_stack([[m
+[32m+[m[32m        initial_at_checkpoints,[m
+[32m+[m[32m        exposure_at_checkpoints[m
+[32m+[m[32m    ])[m
+[32m+[m[32m    if np.linalg.matrix_rank(X) < 2:[m
+[32m+[m[32m        raise ValueError("The schedule cannot identify the AI effect.")[m
+[32m+[m[32m    beta, _, _, _ = np.linalg.lstsq(X, adjusted_y, rcond=None)[m
+[32m+[m[32m    residuals = adjusted_y - X @ beta[m
+[32m+[m[32m    df = len(y) - 2[m
+[32m+[m[32m    if df <= 0:[m
+[32m+[m[32m        raise ValueError("Not enough checkpoints to estimate uncertainty.")[m
+[32m+[m[32m    sigma2 = np.sum(residuals ** 2) / df[m
+[32m+[m[32m    covariance = sigma2 * np.linalg.inv(X.T @ X)[m
+[32m+[m[32m    effect = float(beta[1])[m
+[32m+[m[32m    standard_error = float(np.sqrt(covariance[1, 1]))[m
+[32m+[m[32m    if standard_error <= 0 or not np.isfinite(standard_error):[m
+[32m+[m[32m        raise ValueError("Invalid standard error.")[m
+[32m+[m[32m    statistic = effect / standard_error[m
+[32m+[m[32m    p_value = 2 * t.sf(abs(statistic), df=df)[m
+[32m+[m[32m    return effect, standard_error, float(p_value)[m
+[32m+[m
+[32m+[m
+ if __name__ == "__main__":[m
+     rng = np.random.default_rng(2026)[m
+     block_len = 3[m

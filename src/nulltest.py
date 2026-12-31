@@ -1,24 +1,24 @@
-
 import csv
 from pathlib import Path
 import numpy as np
+
 if __package__:
     from .learner import LearnerParams
     from .experiment import run_experiment
-    from .analyze import paired_pairs
+    from .analyze import model_based
 else:
     from learner import LearnerParams
     from experiment import run_experiment
-    from analyze import paired_pairs
+    from analyze import model_based
 
 SEED = 2026
-N_LEARNERS = 500
+N_LEARNERS = 5000
 BLOCK_LEN = 3
 CONFIGS = [
-    (24, 20),
-    (24, 40),
-    (36, 20),
-    (36, 40),
+    (8, 20),
+    (8, 40),
+    (12, 20),
+    (12, 40),
 ]
 
 def run_null_test():
@@ -28,8 +28,9 @@ def run_null_test():
     for n_blocks, n_retest in CONFIGS:
         rejections = 0
         valid = 0
+        estimates = []
         print(
-            f"\nRunning randomized_blocks / paired_pairs: "
+            f"\nRunning model-based null test: "
             f"{n_blocks} blocks, {n_retest} retest problems "
             f"({N_LEARNERS} learners)...",
             flush=True,
@@ -47,23 +48,33 @@ def run_null_test():
                 pool_sd=2.0,
             )
             try:
-                _, _, p_value = paired_pairs(
-                    result["d_hat"],
-                    result["nA"],
-                    BLOCK_LEN,
+                effect, se, p_value = model_based(
+                    theta_hat=result["theta_hat"],
+                    schedule=result["schedule"],
+                    block_len=BLOCK_LEN,
+                    params=params,
                 )
-                if np.isfinite(p_value):
-                    valid += 1
-                    if p_value < 0.05:
-                        rejections += 1
+                if not (
+                    np.isfinite(effect)
+                    and np.isfinite(se)
+                    and np.isfinite(p_value)
+                ):
+                    continue
+                valid += 1
+                estimates.append(effect)
+                if p_value < 0.05:
+                    rejections += 1
             except (ValueError, np.linalg.LinAlgError):
-                pass
+                continue
             if (i + 1) % 100 == 0:
-                print(f"  {i + 1}/{N_LEARNERS}", flush=True)
-        rate = rejections / valid if valid else None
+                print(
+                    f"  {i + 1}/{N_LEARNERS}",
+                    flush=True,
+                )
+        rate = rejections / valid if valid else float("nan")
         rows.append({
             "schedule": "randomized_blocks",
-            "analysis": "paired_pairs",
+            "analysis": "model_based",
             "n_blocks": n_blocks,
             "block_len": BLOCK_LEN,
             "n_retest": n_retest,
@@ -72,27 +83,22 @@ def run_null_test():
             "valid": valid,
             "rejections": rejections,
             "false_positive_rate": rate,
+            "mean_estimated_effect": (
+                float(np.mean(estimates))
+                if estimates else float("nan")
+            ),
         })
-        label = f"{rate:.3%}" if rate is not None else "N/A"
-        print(f"False-positive rate: {label}", flush=True)
+        print(
+            f"False-positive rate: {rate:.3%}",
+            flush=True,
+        )
     output = (
         Path(__file__).resolve().parent.parent
         / "results"
         / "nulltest_v3.csv"
     )
     output.parent.mkdir(parents=True, exist_ok=True)
-    fields = [
-        "schedule",
-        "analysis",
-        "n_blocks",
-        "block_len",
-        "n_retest",
-        "simulations",
-        "seed",
-        "valid",
-        "rejections",
-        "false_positive_rate",
-    ]
+    fields = list(rows[0].keys())
     with output.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()

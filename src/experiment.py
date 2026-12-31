@@ -50,13 +50,20 @@ def measure(theta_true, mode, n, pool, rng):
             "mode must be 'fixed', 'adaptive', or 'proportion'."
         )
 
-def run_experiment(kind, n_blocks, block_len, delta,n_retest, mode, params, rng, pool_sd=2.0):   
+
+def run_experiment(kind,n_blocks,block_len,delta,n_retest,mode,params,rng,pool_sd=2.0):
+    # Protocol A is AI tutoring; Protocol B is worked-solution study.
+    # Delta is the incremental effect of AI tutoring only.
     params = replace(
         params,
-        effect={**params.effect, "attempt_first": delta}
+        effect={
+            **params.effect,
+            "ai_tutor": delta,
+            "worked_solution": 0.0
+        }
     )
-    A = "attempt_first"
-    B = "none"
+    A = "ai_tutor"
+    B = "worked_solution"
     schedule, block_index = schedules.make_schedule(
         kind, n_blocks, block_len, A, B, rng
     )
@@ -69,23 +76,22 @@ def run_experiment(kind, n_blocks, block_len, delta,n_retest, mode, params, rng,
         measure(theta, mode, n_retest, pool, rng)
         for theta in true_theta
     ])
-
     d_hat = np.diff(estimates)
     d_true = np.diff(true_theta)
-    
     nA = []
     nB = []
-
     for j in range(n_blocks):
-        block = schedule[j * block_len:(j + 1) * block_len]
+        block = schedule[
+            j * block_len:(j + 1) * block_len
+        ]
         nA.append(block.count(A))
         nB.append(block.count(B))
-
     return {
-    "theta_hat": estimates,
-    "d_hat": d_hat,
-    "d_true": d_true,
-    "nA": np.array(nA),
-    "nB": np.array(nB),
-    "j_index": np.arange(n_blocks),
-}
+        "theta_hat": estimates,
+        "d_hat": d_hat,
+        "d_true": d_true,
+        "nA": np.array(nA),
+        "nB": np.array(nB),
+        "j_index": np.arange(n_blocks),
+        "schedule": schedule,
+    }

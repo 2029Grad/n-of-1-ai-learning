@@ -1,5 +1,5 @@
-schedule,analysis,n_blocks,block_len,n_retest,simulations,seed,valid,rejections,false_positive_rate
-randomized_blocks,paired_pairs,24,3,20,500,2026,500,28,0.056
-randomized_blocks,paired_pairs,24,3,40,500,2026,500,21,0.042
-randomized_blocks,paired_pairs,36,3,20,500,2026,500,20,0.04
-randomized_blocks,paired_pairs,36,3,40,500,2026,500,24,0.048
+schedule,analysis,n_blocks,block_len,n_retest,simulations,seed,valid,rejections,false_positive_rate,mean_estimated_effect
+randomized_blocks,model_based,8,3,20,5000,2026,5000,290,0.058,-0.00833169010170542
+randomized_blocks,model_based,8,3,40,5000,2026,5000,273,0.0546,-0.003851971996925863
+randomized_blocks,model_based,12,3,20,5000,2026,5000,290,0.058,-0.005738684946802487
+randomized_blocks,model_based,12,3,40,5000,2026,5000,277,0.0554,-0.0030213057854073357
